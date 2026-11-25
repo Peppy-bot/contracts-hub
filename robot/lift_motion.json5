@@ -1,0 +1,45 @@
+{
+  peppy_schema: "contract/v1",
+  manifest: {
+    name: "lift_motion",
+    tag: "v1",
+    description: [
+      "A planned move of a robot's lift: a move of its joint to a position, which the implementer plans and executes and for which it returns a result. lift_state reports the lift's position and the limits of its motion, and its definitions of a lift, a position, a velocity and silence hold here. The durations and timeouts a goal names are on the clock the implementer's instance reads, the simulation clock in a simulation.",
+      "On a robot with a mobile base, the robot moves its lift only while its base rests, as base_state defines rest, whatever the base's mode: a running move_lift holds the base, as drive_link defines the hold of a goal of the follower's node.",
+      "A move_lift and a goal of limb_motion or postures, which move the arms and the grippers, do not run together. Setpoints that a leader streams on joint_link, gripper_link or pose_link run during a move_lift. A pose_link setpoint is placed in the robot frame, as pose_link states, so a grasp point that a leader holds still stays where it stands in the robot frame while the lift moves, the arm's joints following the lift.",
+      "Where the implementer models the robot's body, it checks the whole move against that model, every other joint at its measured position, at points at most 0.005 of the lift's range apart, the range being describe_lift's upper_limit less its lower_limit, as MoveIt checks a plan of a group at the planner's longest valid segment fraction, before the lift moves, and a move its collision guard would hold short at one of them fails with `unreachable`. While the lift moves, the guard judges each command of the lift as it judges an arm's, and a command it holds short stays where it is.",
+      "move_lift has the mark `moves_robot`: each MCP server, `peppy node call` and each lease holder asks the daemon (`robot_leases.check_move`) whether it may move the robot before it calls it. robot_stop's stop ends it.",
+      "One goal of this contract runs at a time. A goal is checked in this order. It is refused with `rejected` for a value it does not take: a duration or a timeout outside its range, a tolerance that is not positive, and a number that is not finite. A joint_position up to 0.001 m outside describe_lift's limits runs at the nearer limit, so a measured position sent back as a target runs; one farther out is refused with `rejected`, the message naming the target and the limits. A move that describe_lift's max_velocity cannot run within 60 s is refused with `rejected` before the lift moves, the message giving its time. It is refused with `resource_unavailable` while the lift's position sensing is silent and, on a robot with a mobile base, while the base's motion sensing is silent, as base_state defines silence; with `precondition_failed` while another goal of this contract runs and while a goal of limb_motion or postures runs; and, on a robot with a mobile base, with `leader_streaming` while the leader of drive_link streams, as drive_link defines it, and with `precondition_failed` while the base moves, as base_state defines rest, and while another goal of the implementer holds the base, as drive_link defines that hold. The message of a refusal names its cause and what to do.",
+      "A goal ends early when its caller cancels it or is gone, and when robot_stop's stop ends it, with a reason that names the cause. A running goal fails with `resource_unavailable` when the lift's position sensing falls silent, on a robot with a mobile base when the base's motion sensing falls silent, and when the implementer's clock goes back; with `attempt_failed`, on a robot with a mobile base, when the base moves, as base_state defines rest, the message saying so, and when it cannot go on for another reason. When more than one of these applies on a tick, the first in this order ends the goal: a cancel or robot_stop's stop, a silence or a clock that goes back, the base's motion, a settle, which completes the move, and the settle timeout. A failed goal gives no result.",
+      "What the lift is commanded to from the end of its goal on depends on how the goal ended. A goal that completed leaves the lift commanded to the end of its plan, on its target. A goal that, once the lift moved, was cancelled, was ended by robot_stop's stop or failed leaves the lift commanded to the position it measured when the goal ended, on that tick or over the ticks its velocity limit takes: it holds where it stands, and the goal ends once its command stands there, holding the base until then. A cancelled goal gives its result, the position measured when it ended. A goal whose end leaves no measurement, as on a silence of the lift's sensing, leaves the lift's last command. A goal that is refused, cancelled before the lift moves, or that fails before the lift moves, as with `unreachable`, leaves the command as it was.",
+    ],
+  },
+  failure_kinds: {
+    unreachable: "A move the collision guard would hold short",
+    leader_streaming: "A leader of drive_link drives the base",
+  },
+  interfaces: {
+    actions: [
+      {
+        name: "move_lift",
+        description: "Move the lift's joint to a position, on a trajectory that the implementer plans within describe_lift's limits, and wait until the measured position settles within settle_tolerance_m of the target. The move completes once, at or after the planned end of its motion, the measured position lies within settle_tolerance_m of the target, and fails with `timeout` when it does not by settle_timeout_s after the planned end; the message says how far the lift stands from the target. The lift then holds either way: on the target, or short of it, where the implementer's collision guard or an object in its way held it. The action gives no feedback. The result gives the measured position when the action ended, and how long the action took.",
+        goal_service: {
+          request_message_format: {
+            joint_position: { $type: "f64", $description: "The position to move the lift's joint to (m), within describe_lift's lower_limit and upper_limit; up to 0.001 m outside them runs at the nearer limit." },
+            duration_s: { $type: "f64", $description: "Requested duration of the motion (s), 0 to 60; floored at the duration describe_lift's max_velocity allows. 0 = fastest." },
+            settle_tolerance_m: { $type: "f64", $description: "The move completes once the measured position lies within this distance (m) of the target, the nearer limit for a joint_position outside the limits; a distance above 0." },
+            settle_timeout_s: { $type: "f64", $description: "How long (s, 0 to 60) after the planned end the lift may take to settle within settle_tolerance_m before the move fails. With 0 the move fails at its planned end unless the lift already stands within settle_tolerance_m then." },
+          },
+        },
+        result_service: {
+          response_message_format: {
+            final_joint_position: { $type: "f64", $description: "The measured position of the lift's joint (m) when the action ended." },
+            action_time: { $type: "f64", $description: "Wall-clock duration of the action (s)." },
+          },
+        },
+        failure_kinds: ["unreachable", "leader_streaming"],
+        marks: ["moves_robot"],
+      },
+    ],
+  },
+}
