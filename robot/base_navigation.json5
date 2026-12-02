@@ -23,7 +23,7 @@
     start_in_collision: "The base stands in collision with an obstacle the sensors have seen or the map holds",
     no_path: "No path joins the base to the goal around the obstacles, after the recoveries",
     blocked: "The moving base found no way forward: a navigation after its recoveries, or a spin, a drive_on_heading or a back_up whose sweep meets an obstacle",
-    not_localized: "The map-frame goal has no loaded map, or the base is not localized in it",
+    not_localized: "The map-frame goal has no loaded map, or the base is not localized in it, or, while it runs, the base stops being localized, its map_poses stop for longer than the implementer's source timeout, or the loaded map changes",
     leader_streaming: "Another leader of drive_link drives the base",
     unknown_frame: "A frame of the request is named by no transform the implementer has received that passed the checks of transforms",
     no_chain: "A frame of the request and the frame the implementer places it in are in trees that share no frame",
