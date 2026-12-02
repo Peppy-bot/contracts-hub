@@ -7,19 +7,19 @@
       "The measured position of a robot's lift, as a stream, and what the lift is, on demand: the position and the velocity of its joint; its part name, its joint, the limits of its motion, its named states and the length of its step.",
       "A lift is a part that carries other parts of the robot, such as its arms, on one prismatic joint along the vertical: in the robot's SRDF, a group of that one joint that no arm group holds and that is no end effector's group, whose joint hangs from a link fixed to the root link and moves along +Z of the root link's frame. A robot has at most one lift. Any consumer reads it without holding the right to move the lift. The implementer is robot_stop's.",
       "A position is the lift's joint position in meters, as the robot's URDF gives it, and a velocity is positive along the joint's axis. The implementer publishes on transforms, at the timestamp of each lift_states, the transform of the lift's joint at its joint_position. Where it implements limb_state, each lift_states has the timestamp of a limb_states.",
-      "Timestamps are on the clock the implementer's instance reads, the simulation clock in a simulation. The lift's position sensing is silent before its first measurement and while its newest measurement is older than 0.5 s. The implementer publishes no lift_states while the sensing is silent or, where it implements limb_state, while it publishes no limb_states, and at least one every 0.1 s otherwise; a lift_states may repeat the newest measurement and its timestamp.",
+      "Timestamps are on the clock the implementer's instance reads, the simulation clock in a simulation. A measurement of the lift counts at its own timestamp, or at its arrival on that clock when the arrival comes first. The implementer keeps a measurement that counts after the newest it keeps, or at the same time with a later timestamp, which it then replaces, and passes over any other. It lets go of a kept measurement once one that counts more than 0.5 s after it arrives and, when the clock goes back, of each kept measurement that counts after the new reading. The lift's position sensing is silent while no kept measurement counts at or before the clock's reading and while the newest kept counts more than 0.5 s before it. So after the clock goes back it reports at once from a kept measurement that counts at or before the new reading, and with none, as after a step back of more than 0.5 s, it is silent until a new measurement arrives. The implementer publishes no lift_states while the sensing is silent or, where it implements limb_state, while it publishes no limb_states, and at least one every 0.1 s otherwise; a lift_states may repeat the newest measurement and its timestamp.",
     ],
   },
   interfaces: {
     topics: [
       {
         name: "lift_states",
-        description: "One measurement of the lift: the position and the velocity of its joint, captured at timestamp. Once its clock reads a measurement's timestamp, the implementer publishes the newest measurement of the lift whose timestamp its clock has reached; a measurement that a newer one replaces before then is not published.",
+        description: "The lift's state for timestamp: the position and the velocity of its joint, from the newest kept measurement of the lift that counts at or before both timestamp and the clock's reading when the implementer publishes.",
         // High-frequency stream where only the latest state matters;
         // occasional drops are acceptable.
         qos_profile: "sensor_data",
         message_format: {
-          timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
+          timestamp: { $type: "time", $description: "The time on the clock of transforms that the state is for." },
           joint_position: { $type: "f64", $description: "The position of the lift's joint (m), as the robot's URDF gives it." },
           joint_velocity: { $type: "f64", $description: "The velocity of the lift's joint (m/s), positive along the joint's axis." },
         },
