@@ -328,7 +328,7 @@
       },
       {
         name: "abort",
-        description: "Aborts a run: it closes each open lease of the run, cancels each running goal, runs the safe_state of each running lane and no safe_state of a suspended lane, and completes once the run ended aborted and its leases are released, with the run result. For a run that has ended, it completes at once with its result. The feedback gives the events of the run and its progress, and the result gives the run and its run result.",
+        description: "Aborts a run: it closes each open lease of the run, cancels each running goal, runs the safe_state of each running lane and no safe_state of a suspended lane, then the safe_state of each role that waits for a stage that does not start, and completes once the run ended aborted and its leases are released, with the run result. For a run that has ended, it completes at once with its result. The feedback gives the events of the run and its progress, and the result gives the run and its run result.",
         goal_service: {
           request_message_format: { run: "string" },
         },
