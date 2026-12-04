@@ -86,7 +86,7 @@
       },
       {
         name: "finish_mapping",
-        description: "End mapping, save the map under its name, and keep it as the loaded map: the estimate goes on from mapping's, the base is localized as the matching's limits decide, and a map-frame navigation in flight goes on while the base stays localized. The call gets an error reply with `precondition_failed` while mapping does not run, and with `attempt_failed`, the message naming the cause, when the map holds no scan or cannot be saved; mapping then goes on.",
+        description: "End mapping, save the map under its name, and keep it as the loaded map: the estimate goes on from mapping's, the base is localized as the matching's limits decide, and a map-frame navigation in flight goes on while the base stays localized. The call gets an error reply with `precondition_failed` while mapping does not run, and with `attempt_failed`, the message naming the cause, when the map holds no scan or cannot be saved; mapping then goes on, and remove_map of the map ends it.",
         response_message_format: {
           map: {
             $type: "object",
@@ -119,9 +119,9 @@
       },
       {
         name: "remove_map",
-        description: "Remove a saved map. Removing the loaded map unloads it: no map is then loaded, the implementer has no estimate, and a running search ends. The call gets an error reply with `rejected` for a name no saved map has, and with `precondition_failed` for the loaded map while set_initial_pose waits.",
+        description: "Remove a saved map, or the map being built. Removing the loaded map unloads it: no map is then loaded, the implementer has no estimate, and a running search ends. Removing the map being built also ends mapping and discards that map, as slam_toolbox's reset discards the map it builds; a saved map of its name stays. The call gets an error reply with `rejected` for a name that neither a saved map nor the map being built has, and with `precondition_failed` for the loaded map while set_initial_pose waits.",
         request_message_format: {
-          map_name: { $type: "string", $description: "The name of the saved map." },
+          map_name: { $type: "string", $description: "The name of the saved map, or of the map being built." },
         },
       },
       {
