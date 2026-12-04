@@ -95,7 +95,7 @@
       },
       {
         name: "suspend",
-        description: "Asks a running run to suspend: the director cancels each running goal of the run and runs the safe_state of each running lane. The progress of the run reports each suspension. Refused with precondition_failed for a run that does not run, and for a run of a trial, naming the trial.",
+        description: "Asks a running run to suspend: the director cancels each running goal of the run and runs the safe_state of each running lane. A lane suspends at its next wait or call. When each lane of a stage, or each initialization, ends before a wait or a call, the lanes of the next stage run their safe_state and suspend at their first wait or call. The progress of the run reports each suspension. Refused with precondition_failed for a run that does not run, and for a run of a trial, naming the trial.",
         request_message_format: { run: "string" },
       },
       {
