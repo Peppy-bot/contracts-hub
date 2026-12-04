@@ -71,6 +71,11 @@
         path: "robot/item_perception.json5"
       }
     },
+    lidar_2d: {
+      v1: {
+        path: "lidars/lidar_2d.json5"
+      }
+    },
     limb_motion: {
       v1: {
         path: "robot/limb_motion.json5"
@@ -144,6 +149,11 @@
     robot_stop: {
       v1: {
         path: "robot/robot_stop.json5"
+      }
+    },
+    room_map: {
+      v1: {
+        path: "robot/room_map.json5"
       }
     },
     scene_daylight: {
