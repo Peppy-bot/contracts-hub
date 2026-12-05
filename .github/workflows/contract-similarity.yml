@@ -44,8 +44,8 @@ jobs:
         if: steps.checkout.outcome == 'success' && steps.python.outcome == 'success'
         continue-on-error: true
         run: |
-          python3 -m venv "$RUNNER_TEMP/contract-similarity-venv"
-          "$RUNNER_TEMP/contract-similarity-venv/bin/python" -m pip install \
+          python3 -P -m venv "$RUNNER_TEMP/contract-similarity-venv"
+          "$RUNNER_TEMP/contract-similarity-venv/bin/python" -P -m pip install \
             --disable-pip-version-check -r .github/scripts/requirements.txt
 
       - name: Prepare contract snapshots
@@ -53,7 +53,7 @@ jobs:
         if: steps.dependencies.outcome == 'success'
         continue-on-error: true
         run: |
-          "$RUNNER_TEMP/contract-similarity-venv/bin/python" \
+          "$RUNNER_TEMP/contract-similarity-venv/bin/python" -P \
             .github/scripts/contract_similarity.py prepare \
             --state-dir "$RUNNER_TEMP/contract-similarity"
 
@@ -74,7 +74,7 @@ jobs:
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
-          "$RUNNER_TEMP/contract-similarity-venv/bin/python" \
+          "$RUNNER_TEMP/contract-similarity-venv/bin/python" -P \
             .github/scripts/contract_similarity.py analyze \
             --state-dir "$RUNNER_TEMP/contract-similarity"
 
@@ -86,5 +86,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 .github/scripts/contract_similarity.py comment \
+          python3 -P .github/scripts/contract_similarity.py comment \
             --state-dir "$RUNNER_TEMP/contract-similarity"
