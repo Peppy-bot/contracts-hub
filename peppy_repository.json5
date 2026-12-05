@@ -76,6 +76,16 @@
         path: "lidars/lidar_2d.json5"
       }
     },
+    lift_motion: {
+      v1: {
+        path: "robot/lift_motion.json5"
+      }
+    },
+    lift_state: {
+      v1: {
+        path: "robot/lift_state.json5"
+      }
+    },
     limb_motion: {
       v1: {
         path: "robot/limb_motion.json5"
