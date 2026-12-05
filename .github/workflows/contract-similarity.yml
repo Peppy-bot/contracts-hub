@@ -44,8 +44,8 @@ jobs:
         if: steps.checkout.outcome == 'success' && steps.python.outcome == 'success'
         continue-on-error: true
         run: |
-          python3 -m venv "$RUNNER_TEMP/contract-similarity-venv"
-          "$RUNNER_TEMP/contract-similarity-venv/bin/python" -m pip install \
+          python3 -P -m venv "$RUNNER_TEMP/contract-similarity-venv"
+          "$RUNNER_TEMP/contract-similarity-venv/bin/python" -P -m pip install \
             --disable-pip-version-check -r .github/scripts/requirements.txt
 
       - name: Prepare contract snapshots
