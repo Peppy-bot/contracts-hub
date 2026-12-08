@@ -312,7 +312,7 @@
               position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
               orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
             },
-            distance_remaining_m: { $type: "f64", $description: "Length of the path to the path's last pose (m) from the first pose of its segment nearest the robot frame's origin, searched within the implementer's feedback search window along the path from the segment found before, or from the first segment of a path with another count of poses or another last pose, as Nav2's navigators measure it." },
+            distance_remaining_m: { $type: "f64", $description: "Length of the path to the path's last pose (m) from the first pose of its segment nearest the robot frame's origin, searched within the implementer's follow_path search window along the path from the segment found before, as Nav2's controller server measures the remaining_path_length of FollowPath's tracking feedback; 0 for a path of one pose." },
             angle_remaining_rad: { $type: "f64", $description: "Magnitude of the shorter angle from the robot frame's heading to the last pose's heading (rad, in [0, pi])." },
             estimated_time_remaining_s: { $type: "f64", $description: "An estimate of the time left to reach the last pose (s): distance_remaining_m over the base's measured linear speed, the norm of drive_states' linear_velocity; 0 while that speed is at or below 0.01 m/s or distance_remaining_m is at or below 0.1 m." },
           },
