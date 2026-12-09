@@ -1,0 +1,35 @@
+{
+  peppy_schema: "contract/v1",
+  manifest: {
+    name: "drivable_robots",
+    tag: "v1",
+    description: [
+      "The robots the commander leads, the operator's hands that can drive each, and why the commander cannot drive one now. The surface the operator drives from, such as a hand panel, offers these robots and no others.",
+      "The topic retains the newest message, so a consumer that subscribes later, or sees the producer enter its slot, reads the robots at once.",
+    ],
+  },
+  interfaces: {
+    topics: [
+      {
+        name: "robots",
+        description: "Each robot paired with the commander, the operator's hands that can drive it, and why the commander cannot drive it now; sent again whenever the list or a reason in it changes.",
+        // Every message matters: a lost one leaves a consumer with a stale
+        // list.
+        qos_profile: "reliable",
+        retention: { latest: 1 },
+        message_format: {
+          robots: {
+            $type: "array",
+            $description: "One entry per robot paired with the commander.",
+            $items: {
+              $type: "object",
+              name: { $type: "string", $description: "The robot's name: the copy it runs as, or its backbone's instance id for a robot launched outside a copy. hand_targets names robots by it." },
+              hands: { $type: "array", $items: { $type: "string", $enum: ["left", "right"] }, $description: "The operator's hands that can drive this robot, one per arm paired with the commander: both for a two-arm robot, and for a one-arm robot the hand on the side its arm pairs into." },
+              reason: { $type: "string", $optional: true, $description: "Why the commander cannot drive this robot now, such as another client holding its lease or a halt of the stack; absent while it can." },
+            },
+          },
+        },
+      },
+    ],
+  },
+}
