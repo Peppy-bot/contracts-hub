@@ -56,6 +56,11 @@
         path: "recording/episode_recording.json5"
       }
     },
+    hand_targets: {
+      v1: {
+        path: "teleop/hand_targets.json5"
+      }
+    },
     headset: {
       v1: {
         path: "teleop/headset.json5"
