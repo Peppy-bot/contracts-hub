@@ -4,12 +4,13 @@
     name: "room_map",
     tag: "v1",
     description: [
-      "Maps of rooms and the place of a robot's mobile base in them: the implementer maps a room while the base drives, saves the map under a name, loads a saved map, and keeps the base localized in it.",
+      "Maps of rooms and the place of a robot's mobile base in them: the implementer maps a room while the base drives, saves the map under a name, loads a saved map, and keeps the base localized in it; each saved map holds its zones, the areas of its floor that the base keeps out of or slows in.",
       "A mapping node implements it, where the robot's sensors can map and its odometry is measured, as base_state's describe_base names it in odometry_source. set_initial_pose and reinitialize_global_localization carry the names of the services of Nav2's AMCL. Every fact about the room comes from the robot's own sensors, and no member moves the base. A scan is one reading of a sensor the implementer maps with, as base_navigation defines a reading. The mapping and the localization read no ray that ends within describe_base's footprint grown by the implementer's padding, placed where the base stood at the ray's time.",
       "The robot frame and the odometry frame are base_state's. The map frame of a map is the odometry frame when that map's mapping started, fixed to the floor of the room from then on. The map frame of the loaded map is map in transforms. At each map_poses the implementer publishes on transforms the transform map to odom that, followed by odom to base_footprint at that map_poses' timestamp in the odometry of the scan it took, places the robot frame at its pose, stamped at that timestamp; it publishes none while it has no estimate of the robot frame in its loaded map. The transform starts over, as transforms defines it, at its first map_poses after a load_map or a start_mapping, and at each map_poses whose scan's odometry_start_timestamp differs from that of the map_poses before it. Every pose of this contract is in the map frame, map, and its frame says so: its position's z is 0 and its orientation turns about +z alone, as base_state's pose does. Timestamps are on the clock the implementer's instance reads, the simulation clock in a simulation, except a map's mapping_start_timestamp and map_grids' map_load_timestamp.",
       "The loaded map is the map being built while mapping runs, and otherwise the map that load_map or finish_mapping loaded last, until remove_map removes it. There is at most one, and none when the implementer starts. A map's grid covers the rectangle of the map frame that the map's extent gives, and a pose lies inside the map when its position lies inside that rectangle; the grid of a map being built grows as mapping runs, and get_map_state gives it.",
       "The implementer has an estimate of the robot frame in the loaded map from the moment mapping starts, set_initial_pose matches a scan, or reinitialize_global_localization starts a search, until a load_map loads a map, a start_mapping starts one, or a remove_map removes the loaded map. The base is localized while that estimate has a position_std_m and an orientation_std_rad within the implementer's limits: the search's limits while a search that reinitialize_global_localization started holds the estimate and for the update with which it localizes the base, and the matching's limits for every later update; while mapping runs, it is localized. A base moved within its map without driving keeps its estimate, which then stands where the base stood before, and stays localized while that estimate's deviations lie within the matching's limits, until set_initial_pose matches or a search localizes it. A set_initial_pose changes neither the estimate nor the localization while it waits; the estimate goes on taking the scans that arrive. The estimate takes in the base's motion from base_state's odometry between the scans it matches. The implementer takes a scan once base_states of one odometry_start_timestamp give a measurement at or before the time of the scan's earliest ray and one at or after the time of its latest ray, and carries the estimate to the scan by the odometry between them, interpolated as transforms interpolates; it takes no scan that no two base_states of one odometry enclose. When the base's odometry starts over, the estimate goes on from where it placed the base at the newest scan before, the base counted as still between that scan and the first scan of the new odometry.",
       "Maps are saved on the machine that runs the implementer and last across its restarts. A map name is a lowercase letter, then lowercase letters, digits and `_`, at most 64 characters. A member that reads or writes the saved maps gives an error reply with `attempt_failed`, the message naming the cause, when the directory of the maps cannot be read or written.",
+      "A zone is an area of a saved map's floor with a name, its outline a polygon in the map frame, as Nav2's vector object server holds polygons. A keepout zone is an area that the base keeps out of, and a speed zone carries the fastest that the base may move in it, as Nav2's keepout filter and its speed filter in its absolute mode read their masks; base_navigation holds the zones of the loaded map in the map frame, as that contract states. A zone's name follows the rule of a map name, and names one zone of its map, a keepout zone or a speed zone. A cell of a map's grid lies in a zone when its center lies inside the zone's outline: where a ray from the center crosses the outline's edges an odd number of times, as the vector object server fills a polygon. A map's zones have an order, the order in which each was first added; a zone replaced keeps its place. Where speed zones overlap, the latest of them in that order holds, as the vector object server draws its shapes in their order. Zones are saved with their map, last across restarts, and are removed with it. The map being built holds no zone, and finish_mapping saves its map with none.",
       "No member has a mark.",
       "start_mapping, set_initial_pose and reinitialize_global_localization test describe_base's odometry_source, which the implementer reads each time base_states reports a new odometry_start_timestamp, the first base_states included. A request to one of them waits for that read as a goal of base_navigation waits for it, and gets an error reply with `resource_unavailable`, before any other check, where such a goal is refused with it for that read. A request is then checked in this order: `rejected` for a value the member does not take, then `precondition_failed` for a state the member names, then `resource_unavailable`. The message of an error reply names its cause and what to do: one with `precondition_failed` names the state that gives it, and one given while no map is loaded names load_map.",
     ],
@@ -38,7 +39,7 @@
       },
       {
         name: "map_grids",
-        description: "The loaded map's occupancy grid, captured at timestamp: frame is map, as the header of nav_msgs/OccupancyGrid names it, and timestamp is when the implementer built the grid. One is published at once when a map is loaded or mapping starts, as Nav2's map server publishes a map at once when it loads one, and one after each change of the grid while mapping runs, at most one per the implementer's grid period; none while no map is loaded. The grid of a new map before its mapping reads its first scan has no extent and no cell. A cell is free, occupied or unknown as the map's saved grid holds it. base_navigation's map-frame navigations plan on the newest grid.",
+        description: "The loaded map's occupancy grid, captured at timestamp: frame is map, as the header of nav_msgs/OccupancyGrid names it, and timestamp is when the implementer built the grid. One is published at once when a map is loaded or mapping starts, as Nav2's map server publishes a map at once when it loads one, and one after each change of the grid while mapping runs, at most one per the implementer's grid period; one at once after an add_zones or a remove_zones changes the loaded map's zones, with the grid, the timestamp and the map_load_timestamp of the one before; none while no map is loaded. The grid of a new map before its mapping reads its first scan has no extent and no cell. A cell is free, occupied or unknown as the map's saved grid holds it. base_navigation's map-frame navigations plan on the newest grid and its zones.",
         // A consumer needs the newest grid the moment it subscribes, and each
         // grid replaces the one before it.
         qos_profile: "reliable",
@@ -53,6 +54,51 @@
           columns: { $type: "u32", $description: "The number of cells along x." },
           rows: { $type: "u32", $description: "The number of cells along y." },
           cells: { $type: "array", $items: "u8", $description: "columns times rows cells, row by row from y_min, each row from x_min: 0 free, 100 occupied and 255 unknown, the values of Nav2's map server for a trinary map with its unknown -1 as 255." },
+          keepout_zones: {
+            $type: "array",
+            $description: "The loaded map's keepout zones in their order, as get_zones gives them; none while mapping runs.",
+            $items: {
+              $type: "object",
+              name: { $type: "string", $description: "The zone's name, which follows the rule of a map name." },
+              polygon: {
+                $type: "object",
+                $description: "The zone's outline in the map frame of its map, which holds at every time: frame is map and the timestamp is left out; a timestamp that add_zones takes changes nothing.",
+                frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+                timestamp: { $type: "time", $optional: true, $description: "The time on the clock of transforms at which the values hold. A command leaves it out for the latest time; a report leaves it out for values that hold at every time." },
+                points: {
+                  $type: "array",
+                  $description: "The corners of the outline, each a point inside the map with a z of 0: 3 or more, in their order; an edge joins the last point to the first, as the vector object server closes a polygon.",
+                  $items: {
+                    $type: "object",
+                    position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+                  },
+                },
+              },
+            },
+          },
+          speed_zones: {
+            $type: "array",
+            $description: "The loaded map's speed zones in their order, as get_zones gives them; none while mapping runs.",
+            $items: {
+              $type: "object",
+              name: { $type: "string", $description: "The zone's name, which follows the rule of a map name." },
+              polygon: {
+                $type: "object",
+                $description: "The zone's outline in the map frame of its map, which holds at every time: frame is map and the timestamp is left out; a timestamp that add_zones takes changes nothing.",
+                frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+                timestamp: { $type: "time", $optional: true, $description: "The time on the clock of transforms at which the values hold. A command leaves it out for the latest time; a report leaves it out for values that hold at every time." },
+                points: {
+                  $type: "array",
+                  $description: "The corners of the outline, each a point inside the map with a z of 0: 3 or more, in their order; an edge joins the last point to the first, as the vector object server closes a polygon.",
+                  $items: {
+                    $type: "object",
+                    position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+                  },
+                },
+              },
+              max_speed_m_s: { $type: "f64", $description: "The fastest the base may move in the zone (m/s), as the norm of its linear_velocity, above 0." },
+            },
+          },
         },
       },
     ],
@@ -172,6 +218,134 @@
       {
         name: "reinitialize_global_localization",
         description: "Start a search of the whole loaded map for where the robot frame stands: the call replaces the estimate with the search's, spread over the whole map, so the base is not localized from the call until the search narrows within the search's limits; a call while a search runs starts it over. It answers at once. The search runs until the base is localized, until set_initial_pose matches or load_map, start_mapping or a remove_map of the loaded map ends it, or until no scan arrives within the implementer's source timeout; get_map_state reports it. A search that ends because no scan arrived within the source timeout leaves the estimate where its last update placed it, carried by the base's odometry alone, and the base not localized until set_initial_pose matches or another search localizes it. Nothing moves: the search narrows as the base moves and its sensors see more, so the caller drives or turns the base. The call gets an error reply with `precondition_failed` while no map is loaded, while mapping runs, while set_initial_pose waits, and while describe_base names commanded odometry; and with `attempt_failed`, the message naming the cause, when the loaded map's grid holds no free cell.",
+      },
+      {
+        name: "add_zones",
+        description: "Add zones to a saved map, or replace zones of it, as Nav2's vector object server's AddShapes adds a shape or replaces the shape that its identifier names. The call gets an error reply with `rejected` for a map_name no saved map has, and for an outline whose frame is not map, and then changes no zone, as AddShapes refuses a request that holds a shape in another frame. Otherwise the request's zones are taken one at a time in their order, keepout_zones before speed_zones: a zone whose name the map holds, a zone taken earlier in the call among them, replaces that zone, of either kind, in its place, and a zone new to the map comes after the map's zones. A zone is refused, and changes nothing, for a name that does not follow the rule of a map name; for an outline with fewer than 3 points; for a point outside the map, or whose z lies farther than 1e-9 m from 0; for a max_speed_m_s that is not above 0; and for a number that is not finite, as AddShapes refuses a shape it cannot set and takes the others. Once it has taken the zones it does not refuse, the call gets an error reply with `rejected` when it refused a zone, the message naming each refused zone by its list and its place in it, counted from 0, as `speed_zones[1]`, with its cause and what to send. It gets an error reply with `attempt_failed`, the message naming the cause, when the map's zones cannot be read or saved, and then changes no zone.",
+        request_message_format: {
+          map_name: { $type: "string", $description: "The name of the saved map." },
+          keepout_zones: {
+            $type: "array",
+            $description: "The keepout zones to add or replace, in their order.",
+            $items: {
+              $type: "object",
+              name: { $type: "string", $description: "The zone's name, which follows the rule of a map name." },
+              polygon: {
+                $type: "object",
+                $description: "The zone's outline in the map frame of its map, which holds at every time: frame is map and the timestamp is left out; a timestamp that add_zones takes changes nothing.",
+                frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+                timestamp: { $type: "time", $optional: true, $description: "The time on the clock of transforms at which the values hold. A command leaves it out for the latest time; a report leaves it out for values that hold at every time." },
+                points: {
+                  $type: "array",
+                  $description: "The corners of the outline, each a point inside the map with a z of 0: 3 or more, in their order; an edge joins the last point to the first, as the vector object server closes a polygon.",
+                  $items: {
+                    $type: "object",
+                    position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+                  },
+                },
+              },
+            },
+          },
+          speed_zones: {
+            $type: "array",
+            $description: "The speed zones to add or replace, in their order.",
+            $items: {
+              $type: "object",
+              name: { $type: "string", $description: "The zone's name, which follows the rule of a map name." },
+              polygon: {
+                $type: "object",
+                $description: "The zone's outline in the map frame of its map, which holds at every time: frame is map and the timestamp is left out; a timestamp that add_zones takes changes nothing.",
+                frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+                timestamp: { $type: "time", $optional: true, $description: "The time on the clock of transforms at which the values hold. A command leaves it out for the latest time; a report leaves it out for values that hold at every time." },
+                points: {
+                  $type: "array",
+                  $description: "The corners of the outline, each a point inside the map with a z of 0: 3 or more, in their order; an edge joins the last point to the first, as the vector object server closes a polygon.",
+                  $items: {
+                    $type: "object",
+                    position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+                  },
+                },
+              },
+              max_speed_m_s: { $type: "f64", $description: "The fastest the base may move in the zone (m/s), as the norm of its linear_velocity, above 0." },
+            },
+          },
+        },
+      },
+      {
+        name: "get_zones",
+        description: "Give the zones of a saved map, each kind's in the map's order. The call gets an error reply with `rejected` for a name no saved map has, and with `attempt_failed`, the message naming the cause, when the map's zones cannot be read.",
+        request_message_format: {
+          map_name: { $type: "string", $description: "The name of the saved map." },
+        },
+        response_message_format: {
+          keepout_zones: {
+            $type: "array",
+            $description: "The map's keepout zones, in their order.",
+            $items: {
+              $type: "object",
+              name: { $type: "string", $description: "The zone's name, which follows the rule of a map name." },
+              polygon: {
+                $type: "object",
+                $description: "The zone's outline in the map frame of its map, which holds at every time: frame is map and the timestamp is left out; a timestamp that add_zones takes changes nothing.",
+                frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+                timestamp: { $type: "time", $optional: true, $description: "The time on the clock of transforms at which the values hold. A command leaves it out for the latest time; a report leaves it out for values that hold at every time." },
+                points: {
+                  $type: "array",
+                  $description: "The corners of the outline, each a point inside the map with a z of 0: 3 or more, in their order; an edge joins the last point to the first, as the vector object server closes a polygon.",
+                  $items: {
+                    $type: "object",
+                    position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+                  },
+                },
+              },
+            },
+          },
+          speed_zones: {
+            $type: "array",
+            $description: "The map's speed zones, in their order.",
+            $items: {
+              $type: "object",
+              name: { $type: "string", $description: "The zone's name, which follows the rule of a map name." },
+              polygon: {
+                $type: "object",
+                $description: "The zone's outline in the map frame of its map, which holds at every time: frame is map and the timestamp is left out; a timestamp that add_zones takes changes nothing.",
+                frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+                timestamp: { $type: "time", $optional: true, $description: "The time on the clock of transforms at which the values hold. A command leaves it out for the latest time; a report leaves it out for values that hold at every time." },
+                points: {
+                  $type: "array",
+                  $description: "The corners of the outline, each a point inside the map with a z of 0: 3 or more, in their order; an edge joins the last point to the first, as the vector object server closes a polygon.",
+                  $items: {
+                    $type: "object",
+                    position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+                  },
+                },
+              },
+              max_speed_m_s: { $type: "f64", $description: "The fastest the base may move in the zone (m/s), as the norm of its linear_velocity, above 0." },
+            },
+          },
+        },
+      },
+      {
+        name: "remove_zones",
+        description: "Remove zones of a saved map by name, as Nav2's vector object server's RemoveShapes removes shapes by their identifiers: each name that the map holds removes its zone, of either kind, and the zones left keep their order. The call gets an error reply with `rejected` for a map_name no saved map has, and then removes no zone; and with `rejected` when the map holds no zone of a name of names: the call first removes the zones of the names the map holds, and the message names each name it holds no zone of, as RemoveShapes removes the shapes it finds and answers a failure for an identifier it holds no shape of. It gets an error reply with `attempt_failed`, the message naming the cause, when the map's zones cannot be read or saved, and then removes no zone.",
+        request_message_format: {
+          map_name: { $type: "string", $description: "The name of the saved map." },
+          names: { $type: "array", $items: "string", $description: "The names of the zones to remove, of either kind." },
+        },
+      },
+      {
+        name: "get_map",
+        description: "Give the grid of a saved map as its saved grid holds it, the grid that map_grids gives once the map is loaded, as Nav2's map server gives the map it loads on its map topic and its GetMap. The call gets an error reply with `rejected` for a name no saved map has, and with `attempt_failed`, the message naming the cause, when the saved map cannot be read.",
+        request_message_format: {
+          map_name: { $type: "string", $description: "The name of the saved map." },
+        },
+        response_message_format: {
+          cell_size_m: { $type: "f64", $description: "The side of a cell (m), as get_map_state gives it." },
+          extent: { $type: "array", $items: "f64", $length: 4, $description: "[x_min, x_max, y_min, y_max] of the grid in the map frame (m), as get_map_state gives it." },
+          columns: { $type: "u32", $description: "The number of cells along x." },
+          rows: { $type: "u32", $description: "The number of cells along y." },
+          cells: { $type: "array", $items: "u8", $description: "columns times rows cells, row by row from y_min, each row from x_min: 0 free, 100 occupied and 255 unknown, the values of Nav2's map server for a trinary map with its unknown -1 as 255." },
+        },
       },
     ],
   },
