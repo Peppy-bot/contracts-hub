@@ -56,6 +56,11 @@
         path: "teleop/drivable_robots.json5"
       }
     },
+    drive_targets: {
+      v1: {
+        path: "teleop/drive_targets.json5"
+      }
+    },
     episode_recording: {
       v1: {
         path: "recording/episode_recording.json5"
