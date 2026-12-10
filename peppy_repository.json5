@@ -51,9 +51,19 @@
         path: "simulation/contact_state.json5"
       }
     },
+    drivable_robots: {
+      v1: {
+        path: "teleop/drivable_robots.json5"
+      }
+    },
     episode_recording: {
       v1: {
         path: "recording/episode_recording.json5"
+      }
+    },
+    hand_targets: {
+      v1: {
+        path: "teleop/hand_targets.json5"
       }
     },
     headset: {

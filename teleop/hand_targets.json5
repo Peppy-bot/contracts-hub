@@ -1,0 +1,31 @@
+{
+  peppy_schema: "contract/v1",
+  manifest: {
+    name: "hand_targets",
+    tag: "v1",
+    description: [
+      "Where an operator's tracked hands want a robot's arms to go. The surface that tracks the hands, such as a simulation's hand panel, publishes a target for each hand that is driving, and the commander leads the robot's arm and gripper toward it.",
+      "A target is a pose for the arm's grasp point, in the robot frame as it stands, and an opening for the arm's gripper. A target whose opening lies outside 0 to 1, or whose orientation is not a rotation, counts as none.",
+      "The commander takes the robot's lease at a hand's first target and leads the arm once it holds it. While it cannot, drivable_robots says why, and that hand's targets move nothing until they stop for 0.1 s.",
+      "A hand keeps driving while its targets keep arriving: once 0.1 s pass with no new target for a hand, it stops driving, and the commander leaves the arm where it is. So the surface sends a target for each driving hand more often than every 0.1 s, and stops sending when it lets that hand go.",
+    ],
+  },
+  interfaces: {
+    topics: [
+      {
+        name: "targets",
+        description: "One hand's target: which robot, which hand, the grasp point's pose and the gripper's opening.",
+        // High-frequency stream where only the latest target matters;
+        // occasional drops are acceptable.
+        qos_profile: "sensor_data",
+        message_format: {
+          robot: { $type: "string", $description: "The robot the hand drives, by the name drivable_robots gives it." },
+          hand: { $type: "string", $enum: ["left", "right"], $description: "Which of the operator's hands: the left leads the robot's left arm and gripper, the right its right ones." },
+          position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m) of the grasp point, in the robot frame." },
+          orientation: { $type: "array", $items: "f64", $length: 4, $description: "The grasp point's orientation, a unit quaternion [x, y, z, w], in the robot frame." },
+          opening: { $type: "f64", $description: "The gripper's opening fraction: 0 closed, 1 fully open." },
+        },
+      },
+    ],
+  },
+}
