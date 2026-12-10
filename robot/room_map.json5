@@ -39,7 +39,7 @@
       },
       {
         name: "map_grids",
-        description: "The loaded map's occupancy grid, captured at timestamp: frame is map, as the header of nav_msgs/OccupancyGrid names it, and timestamp is when the implementer built the grid. One is published at once when a map is loaded or mapping starts, as Nav2's map server publishes a map at once when it loads one, and one after each change of the grid while mapping runs, at most one per the implementer's grid period; one at once after an add_zones or a remove_zones changes the loaded map's zones, with the grid, the timestamp and the map_load_timestamp of the one before; none while no map is loaded. The grid of a new map before its mapping reads its first scan has no extent and no cell. A cell is free, occupied or unknown as the map's saved grid holds it. base_navigation's map-frame navigations plan on the newest grid and its zones.",
+        description: "The loaded map's occupancy grid, captured at timestamp: frame is map, as the header of nav_msgs/OccupancyGrid names it, and timestamp is when the implementer built the grid. One is published at once when a map is loaded or mapping starts, as Nav2's map server publishes a map at once when it loads one, and one after each change of the grid while mapping runs, at most one per the implementer's grid period; one at once after an add_zones, a remove_zones or a clear_zones changes the loaded map's zones, with the grid, the timestamp and the map_load_timestamp of the one before; none while no map is loaded. The grid of a new map before its mapping reads its first scan has no extent and no cell. A cell is free, occupied or unknown as the map's saved grid holds it. base_navigation's map-frame navigations plan on the newest grid and its zones.",
         // A consumer needs the newest grid the moment it subscribes, and each
         // grid replaces the one before it.
         qos_profile: "reliable",
@@ -331,6 +331,13 @@
         request_message_format: {
           map_name: { $type: "string", $description: "The name of the saved map." },
           names: { $type: "array", $items: "string", $description: "The names of the zones to remove, of either kind." },
+        },
+      },
+      {
+        name: "clear_zones",
+        description: "Remove every zone of a saved map, as Nav2's vector object server's RemoveShapes with all_objects removes every shape. The call gets an error reply with `rejected` for a map_name no saved map has, and then removes no zone; and with `attempt_failed`, the message naming the cause, when the map's zones cannot be removed, and then removes no zone.",
+        request_message_format: {
+          map_name: { $type: "string", $description: "The name of the saved map." },
         },
       },
       {
