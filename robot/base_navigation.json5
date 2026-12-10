@@ -357,7 +357,7 @@
           rows: { $type: "u32", $description: "The number of cells along y." },
           costs: { $type: "array", $items: "u8", $description: "columns times rows costs, row by row from y_min, each row from x_min, in Nav2's cost values: 0 free; 1 to 252 a cell within the implementer's inflation radius of an occupied cell, the nearer the higher, as Nav2's inflation layer costs it, or a keepout cell that holds the lethal override cost; 253 a cell where the robot frame's origin is in collision; 254 occupied, a keepout cell among them; 255 never seen, which counts as free." },
         },
-        failure_kinds: ["not_localized", "unknown_frame", "no_chain", "broken_tree"],
+        failure_kinds: ["not_localized", "unknown_frame", "no_chain", "extrapolation", "broken_tree"],
       },
     ],
   },
