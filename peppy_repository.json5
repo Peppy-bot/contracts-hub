@@ -236,6 +236,11 @@
         path: "simulation/sweep_runner.json5"
       }
     },
+    task_director: {
+      v1: {
+        path: "workflow/task_director.json5"
+      }
+    },
     transform_lookup: {
       v1: {
         path: "robot/transform_lookup.json5"
