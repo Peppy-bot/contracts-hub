@@ -221,12 +221,13 @@
       },
       {
         name: "add_zones",
-        description: "Add zones to a saved map, or replace zones of it, as Nav2's vector object server's AddShapes adds a shape or replaces the shape that its identifier names. The call gets an error reply with `rejected` for a map_name no saved map has, and for an outline whose frame is not map, and then changes no zone, as AddShapes refuses a request that holds a shape in another frame. Otherwise the request's zones are taken one at a time in their order, keepout_zones before speed_zones: a zone whose name the map holds, a zone taken earlier in the call among them, replaces that zone, of either kind, in its place, and a zone new to the map comes after the map's zones. A zone is refused, and changes nothing, for a name that does not follow the rule of a map name; for an outline with fewer than 3 points; for a point outside the map, or whose z lies farther than 1e-9 m from 0; for a max_speed_m_s that is not above 0; and for a number that is not finite, as AddShapes refuses a shape it cannot set and takes the others. Once it has taken the zones it does not refuse, the call gets an error reply with `rejected` when it refused a zone, the message naming each refused zone by its list and its place in it, counted from 0, as `speed_zones[1]`, with its cause and what to send. It gets an error reply with `attempt_failed`, the message naming the cause, when the map's zones cannot be read or saved, and then changes no zone.",
+        description: "Add zones to a saved map, or replace zones of it, as Nav2's vector object server's AddShapes adds a shape or replaces the shape that its identifier names. The call gets an error reply with `rejected` for a map_name no saved map has, and for an outline whose frame is not map, and then changes no zone, as AddShapes refuses a request that holds a shape in another frame. Otherwise the request's zones are taken one at a time in their order, keepout_zones before speed_zones: a zone whose name the map holds, a zone taken earlier in the call among them, replaces that zone, of either kind, in its place, and a zone new to the map comes after the map's zones. A zone is refused, and changes nothing, for a name that does not follow the rule of a map name; for an outline with fewer than 3 points; for a point outside the map, or whose z lies farther than 1e-9 m from 0; for a max_speed_m_s that is not above 0; and for a number that is not finite, as AddShapes refuses a shape it cannot set and takes the others. Once it has taken the zones it does not refuse, the call gets an error reply with `rejected` when it refused a zone, the message naming each refused zone by its list and its place in it, counted from 0, as `speed_zones[1]`, with its cause and what to send. A call that holds no zone, each list absent or empty, changes no zone and succeeds, as AddShapes answers success for a request with no shape. It gets an error reply with `attempt_failed`, the message naming the cause, when the map's zones cannot be read or saved, and then changes no zone.",
         request_message_format: {
           map_name: { $type: "string", $description: "The name of the saved map." },
           keepout_zones: {
             $type: "array",
-            $description: "The keepout zones to add or replace, in their order.",
+            $optional: true,
+            $description: "The keepout zones to add or replace, in their order. Absent, or empty, adds no keepout zone.",
             $items: {
               $type: "object",
               name: { $type: "string", $description: "The zone's name, which follows the rule of a map name." },
@@ -248,7 +249,8 @@
           },
           speed_zones: {
             $type: "array",
-            $description: "The speed zones to add or replace, in their order.",
+            $optional: true,
+            $description: "The speed zones to add or replace, in their order. Absent, or empty, adds no speed zone.",
             $items: {
               $type: "object",
               name: { $type: "string", $description: "The zone's name, which follows the rule of a map name." },
