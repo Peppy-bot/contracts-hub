@@ -238,7 +238,7 @@
     },
     task_director: {
       v1: {
-        path: "workflow/task_director.json5"
+        path: "robot/task_director.json5"
       }
     },
     transform_lookup: {
