@@ -1,0 +1,32 @@
+{
+  peppy_schema: "contract/v1",
+  manifest: {
+    name: "drive_targets",
+    tag: "v1",
+    description: [
+      "Where an operator's drive controls want a robot's mobile base to go. The surface that holds the controls, such as a simulation's drive panel, publishes the deflection of the controls of the base it drives, and the commander leads that base over drive_link from it.",
+      "A deflection runs from -1 to 1 along x, forward positive, along y, leftward positive, and of the turn, counterclockwise seen from above positive; 0 on every axis is rest. The commander scales each deflection by the limit of its axis in its direction that the base's drive_states gives. A target whose deflection along an axis is not finite or lies outside -1 to 1 counts as none.",
+      "A target drives the base only while it carries the count drivable_robots gives the base. The count changes each time the base's pair with the commander changes, at each let-go of the robot (a halt of the stack and a lease the commander loses among them), and at a take of the robot's lease refused while the commander waits to drive the base; a restarted commander starts its counts from a new random 64-bit seed, so a target sent before the restart matches a base's count only by a 1-in-2^64 chance. So the surface rests every held control at each new count, and a control held through one of these drives again only from a new press.",
+      "The commander takes the robot's lease at the first target on the base's count that asks the base for a velocity other than zero, under the base's limits, of a base it does not drive yet, and stops the moves in flight on the robot before it streams. While it cannot drive the base, drivable_robots says why in the robot's reason.",
+      "A base keeps the deflection of its newest target while its targets keep arriving: once 0.25 s pass with no new target for a base, its controls count as at rest. So the surface sends a target at each change of a base's deflection, a change to rest included, and every 0.05 s while a control of the base is not at rest.",
+    ],
+  },
+  interfaces: {
+    topics: [
+      {
+        name: "targets",
+        description: "One base's target: which robot, the count the surface read for its base, and the deflection of its controls along x, along y and of the turn.",
+        // Every rest matters: a lost one leaves the base driven until the
+        // 0.25 s window ends.
+        qos_profile: "reliable",
+        message_format: {
+          robot: { $type: "string", $description: "The robot whose base the deflection drives, by the name drivable_robots gives it." },
+          count: { $type: "u64", $description: "The base's count in the newest drivable_robots the surface read." },
+          x: { $type: "f64", $description: "The deflection along x, from -1 backward to 1 forward." },
+          y: { $type: "f64", $description: "The deflection along y, from -1 rightward to 1 leftward." },
+          turn: { $type: "f64", $description: "The deflection of the turn, from -1 clockwise to 1 counterclockwise, seen from above." },
+        },
+      },
+    ],
+  },
+}
