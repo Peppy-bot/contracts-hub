@@ -66,7 +66,7 @@
       },
       {
         name: "abort",
-        description: "Stops the task that runs now, whoever started it, as a cancel of its run does, and returns once the robot has come to rest and the task has ended; the goal of that run fails with task_stopped. The action gives no feedback. An abort with no task running succeeds and names no task.",
+        description: "Stops the task that runs now, whoever started it, as a cancel of its run does, and returns once the task has ended, the robot at rest unless success is false; the goal of that run fails with task_stopped. The action gives no feedback. An abort with no task running succeeds and names no task.",
         goal_service: {
           request_message_format: {
             reason: { $type: "string", $description: "Why the task stops, for its record. Empty is accepted." },
@@ -74,9 +74,9 @@
         },
         result_service: {
           response_message_format: {
-            success: { $type: "bool", $description: "False only when the abort itself could not be carried out; message says why." },
+            success: { $type: "bool", $description: "False when the abort could not be carried out, or when the robot was not seen at rest after the stop; message says why." },
             message: "string",
-            aborted_task: { $type: "string", $description: "The id of the task that was stopped; empty when no task was running." },
+            aborted_task: { $type: "string", $description: "The id of the task that was stopped; empty when no task was running, or when the task ended on its own before the abort reached it." },
           },
         },
       },
