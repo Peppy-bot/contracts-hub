@@ -19,7 +19,7 @@
     task_infeasible: "The task ended with the verdict infeasible: the implementer found that the robot cannot do the task as given, such as an item that it does not find or cannot reach, as the message says. The robot is at rest",
     task_uncertain: "The task ended with the verdict uncertain: no fresh observation shows whether the task is done, as the message says. The robot is at rest",
     task_refused: "The task did not start: a task runs already, the implementer has no model, or it cannot run the code of a task in isolation; the message names the cause. Nothing moved",
-    task_stopped: "Something other than the caller stopped the task: an abort, a task still running a minute past its max_wall_s, or a stop of the implementer. The robot was stopped first",
+    task_stopped: "Something other than the caller stopped the task: an abort, a robot stop that the task did not send and that ended one of its moves, a task still running a minute past its max_wall_s, or a stop of the implementer. The robot was stopped first",
     task_error: "An internal error of the implementer ended the task; the robot was stopped first",
   },
   interfaces: {
