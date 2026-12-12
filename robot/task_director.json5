@@ -84,9 +84,9 @@
     services: [
       {
         name: "get_state",
-        description: "Gives what the implementer does now and whether it can run a task, as of this call.",
+        description: "Gives what the implementer does now and the provider of its models, as of this call.",
         response_message_format: {
-          current_task: { $type: "string", $description: "The id of the task that runs now; empty when none runs, which is also when run accepts a task." },
+          current_task: { $type: "string", $description: "The id of the task that runs now; empty when none runs. run refuses a task with task_refused while one runs, and also when the implementer has no model or cannot run the code of a task in isolation." },
           instruction: { $type: "string", $description: "The task in words, as its caller gave it; empty when none runs." },
           elapsed_s: { $type: "f64", $description: "How long the task has been running (s); 0 when none runs." },
           model_provider: { $type: "string", $description: "The provider of the models of a task: anthropic, or openai_compatible for an OpenAI-compatible API; empty when the implementer has none, and then each run fails with task_refused." },
