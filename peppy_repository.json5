@@ -46,29 +46,9 @@
         path: "robot/component_ready.json5"
       }
     },
-    contact_state: {
-      v1: {
-        path: "simulation/contact_state.json5"
-      }
-    },
-    drivable_robots: {
-      v1: {
-        path: "teleop/drivable_robots.json5"
-      }
-    },
-    drive_targets: {
-      v1: {
-        path: "teleop/drive_targets.json5"
-      }
-    },
     episode_recording: {
       v1: {
         path: "recording/episode_recording.json5"
-      }
-    },
-    hand_targets: {
-      v1: {
-        path: "teleop/hand_targets.json5"
       }
     },
     headset: {
@@ -114,11 +94,6 @@
     motor_health: {
       v1: {
         path: "robot/motor_health.json5"
-      }
-    },
-    object_controls: {
-      v1: {
-        path: "simulation/object_controls.json5"
       }
     },
     object_state: {
@@ -191,24 +166,9 @@
         path: "simulation/scene_materials.json5"
       }
     },
-    scene_view: {
-      v1: {
-        path: "simulation/scene_view.json5"
-      }
-    },
-    scene_workspace: {
-      v1: {
-        path: "simulation/scene_workspace.json5"
-      }
-    },
     sensor_mounts: {
       v1: {
         path: "robot/sensor_mounts.json5"
-      }
-    },
-    sensor_readout: {
-      v1: {
-        path: "simulation/sensor_readout.json5"
       }
     },
     sim_camera_control: {
@@ -221,24 +181,9 @@
         path: "simulation/sim_sensor_streams.json5"
       }
     },
-    simulation_clock: {
-      v1: {
-        path: "simulation/simulation_clock.json5"
-      }
-    },
     simulation_robot: {
       v1: {
         path: "simulation/simulation_robot.json5"
-      }
-    },
-    simulation_world: {
-      v1: {
-        path: "simulation/simulation_world.json5"
-      }
-    },
-    sweep_runner: {
-      v1: {
-        path: "simulation/sweep_runner.json5"
       }
     },
     task_director: {
@@ -264,11 +209,6 @@
     workspace: {
       v1: {
         path: "robot/workspace.json5"
-      }
-    },
-    world_applier: {
-      v1: {
-        path: "simulation/world_applier.json5"
       }
     }
   }
