@@ -5,8 +5,8 @@
     tag: "v1",
     description: [
       "The rendered cameras of a simulation engine and their controls: the channel through which a rendered-camera relay forwards the camera controls it receives to the engine that renders the camera, and through which the scene commander's camera panel lists and edits every camera.",
-      "The engine models each rendered camera's response after the real device the camera stands for (exposure, gain, white balance, brightness, contrast, in that device's units and bounds) and applies a control to that camera's colour stream alone; the relay presents the result as the rgb_camera or rgbd_camera contract and describes it through camera_profile. Every request names the camera by its name on the robot, which is its relay's name in the copy (wrist_left, front), and by its robot, the copy the robot runs as. A relay leaves robot empty: the engine tells the relay's robot by the camera pair the relay holds, as it tells a limb's by its pair. A robot renders the cameras of its rig while it holds their pairs, so a robot without a rig has none.",
-      "Response fields mirror the camera contracts' control responses so the relay answers what the engine answers. An engine that does not model a control for a camera gives an error reply with `rejected` to a request for that control, and so does a setter with a value out of the device's bounds or a mode the device does not have. A request for a camera that the engine does not render, and a request without a robot from a caller that holds no pair of the camera it names, get an error reply with `resource_unavailable`.",
+      "The engine models each rendered camera's response after the real device the camera stands for (exposure, gain, white balance, brightness, contrast, in that device's units and bounds) and applies a control to that camera's colour stream alone; the relay presents the result as the rgb_camera or rgbd_camera contract and describes it through camera_profile. Every request names the camera by its name on the robot, which is its relay's name in the copy (wrist_left, front), and names its robot, the copy the robot runs as, or leaves robot out, as a relay does: the engine then tells the robot by the camera pair the caller holds, as it tells a limb's by its pair. A request whose robot is empty gets an error reply with `rejected`. A robot renders the cameras of its rig while it holds their pairs, so a robot without a rig has none.",
+      "Response fields mirror the camera contracts' control responses so the relay answers what the engine answers. A setter answers -1 when the camera has no value of the control to report, as some devices do in auto mode. An engine that does not model a control for a camera gives an error reply with `rejected` to a request for that control, and so does a setter with a value out of the device's bounds or a mode the device does not have. A request for a camera that the engine does not render, and a request without a robot from a caller that holds no pair of the camera it names, get an error reply with `resource_unavailable`.",
       "No MCP exposure publishes this contract, and it has no counterpart on a physical robot, where the camera node drives the device itself.",
     ],
   },
@@ -35,7 +35,7 @@
         name: "describe_camera",
         description: "Give the camera's device profile, in the JSON shape camera_profile's get_camera_profile publishes.",
         request_message_format: {
-          robot: "string",
+          robot: { $type: "string", $optional: true, $description: "The robot, by the copy it runs as; absent, the robot whose camera pair the caller holds." },
           camera: "string",
         },
         response_message_format: {
@@ -44,12 +44,12 @@
       },
       {
         name: "set_camera_exposure",
-        description: "Set the exposure of the camera's colour stream. mode is \"auto\" or \"manual\"; value is the manual exposure in the device's units and is ignored in auto mode.",
+        description: "Set the exposure of the camera's colour stream. mode is \"auto\" or \"manual\": mode \"manual\" requires value, the manual exposure in the device's units, and mode \"auto\" takes none. A request that leaves value out in mode \"manual\", or gives it in mode \"auto\", gets an error reply with `rejected`.",
         request_message_format: {
-          robot: "string",
+          robot: { $type: "string", $optional: true, $description: "The robot, by the copy it runs as; absent, the robot whose camera pair the caller holds." },
           camera: "string",
           mode: "string",
-          value: "i32",
+          value: { $type: "i32", $optional: true, $description: "The manual exposure in the device's units. Mode \"manual\" requires it, and mode \"auto\" refuses it." },
         },
         response_message_format: {
           current_value: "i32",
@@ -57,12 +57,12 @@
       },
       {
         name: "set_camera_white_balance",
-        description: "Set the white balance of the camera's colour stream. mode is \"auto\" or \"manual\"; temperature is Kelvin and is ignored in auto mode.",
+        description: "Set the white balance of the camera's colour stream. mode is \"auto\" or \"manual\": mode \"manual\" requires temperature, in Kelvin, and mode \"auto\" takes none. A request that leaves temperature out in mode \"manual\", or gives it in mode \"auto\", gets an error reply with `rejected`.",
         request_message_format: {
-          robot: "string",
+          robot: { $type: "string", $optional: true, $description: "The robot, by the copy it runs as; absent, the robot whose camera pair the caller holds." },
           camera: "string",
           mode: "string",
-          temperature: "i32",
+          temperature: { $type: "i32", $optional: true, $description: "The manual colour temperature in Kelvin. Mode \"manual\" requires it, and mode \"auto\" refuses it." },
         },
         response_message_format: {
           current_temperature: "i32",
@@ -72,7 +72,7 @@
         name: "set_camera_gain",
         description: "Set the gain of the camera's colour stream, in the device's units and bounds. current_value is the gain that the engine applies after the call.",
         request_message_format: {
-          robot: "string",
+          robot: { $type: "string", $optional: true, $description: "The robot, by the copy it runs as; absent, the robot whose camera pair the caller holds." },
           camera: "string",
           value: "i32",
         },
@@ -84,7 +84,7 @@
         name: "set_camera_brightness",
         description: "Set the brightness of the camera's colour stream, in the device's units and bounds. current_value is the brightness that the engine applies after the call.",
         request_message_format: {
-          robot: "string",
+          robot: { $type: "string", $optional: true, $description: "The robot, by the copy it runs as; absent, the robot whose camera pair the caller holds." },
           camera: "string",
           value: "i32",
         },
@@ -96,7 +96,7 @@
         name: "set_camera_contrast",
         description: "Set the contrast of the camera's colour stream, in the device's units and bounds. current_value is the contrast that the engine applies after the call.",
         request_message_format: {
-          robot: "string",
+          robot: { $type: "string", $optional: true, $description: "The robot, by the copy it runs as; absent, the robot whose camera pair the caller holds." },
           camera: "string",
           value: "i32",
         },
@@ -108,7 +108,7 @@
         name: "reset_camera",
         description: "Put every control of the camera back to its device defaults.",
         request_message_format: {
-          robot: "string",
+          robot: { $type: "string", $optional: true, $description: "The robot, by the copy it runs as; absent, the robot whose camera pair the caller holds." },
           camera: "string",
         },
       },

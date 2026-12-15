@@ -9,7 +9,7 @@
     description: [
       "A color and depth (RGB-D) camera: a device or a simulated camera that streams synchronized color and depth frames, such as an Intel RealSense D4xx. A camera that streams only color implements rgb_camera.",
       "Color and depth share a capture_index, a capture-pair counter, so consumers pair a color picture with its depth picture without timestamp matching. Each picture names the camera's frame in its header's frame: the frame that sensor_mounts' describe_sensors gives for the name the implementer runs under, which the implementer reads once at its start, or that name where no robot carries the camera. A consumer places a picture's points by the frame its header names, as sensor_mounts says. A depth picture names the same frame: with align_mode \"none\" its samples are in the depth imager's own optical frame, which camera_geometry's get_depth_to_color_extrinsics places in the camera's frame. Frame alignment stays visible as data through each stream header's align_mode field.",
-      "The contract only carries what every RGB-D device can honor: the controls act on the color stream. Device-specific hardware knobs (depth sensor gain, laser projector power, runtime re-alignment) are native services on the implementing node, not contract members. Each control value is in the unit and the range of the device, which get_camera_profile of camera_profile gives where the camera also implements it. Each setter answers with the value that the camera applies after the call; the device can clamp the requested value.",
+      "The contract only carries what every RGB-D device can honor: the controls act on the color stream. Device-specific hardware knobs (depth sensor gain, laser projector power, runtime re-alignment) are native services on the implementing node, not contract members. Each control value is in the unit and the range of the device, which get_camera_profile of camera_profile gives where the camera also implements it. Each setter answers with the value that the camera applies after the call; the device can clamp the requested value. A setter answers -1 when the camera has no value of the control to report, as some devices do in auto mode.",
     ],
   },
   interfaces: {
@@ -83,10 +83,10 @@
       },
       {
         name: "set_color_exposure",
-        description: "Set the exposure of the color stream. current_value is the exposure that the camera applies after the call. A device that runs automatic exposure only refuses mode \"manual\".",
+        description: "Set the exposure of the color stream. Mode \"manual\" requires value, and mode \"auto\" takes none: a request that leaves value out in mode \"manual\", or gives it in mode \"auto\", gets an error reply with `rejected`. current_value is the exposure that the camera applies after the call. A device that runs automatic exposure only refuses mode \"manual\".",
         request_message_format: {
           mode: { $type: "string", $description: "\"auto\" or \"manual\"." },
-          value: { $type: "i32", $description: "The manual exposure in the unit of the device, microseconds on an Intel RealSense. Used when mode is \"manual\"." },
+          value: { $type: "i32", $optional: true, $description: "The manual exposure in the unit of the device, microseconds on an Intel RealSense. Mode \"manual\" requires it, and mode \"auto\" refuses it." },
         },
         response_message_format: {
           current_value: "i32",
@@ -94,10 +94,10 @@
       },
       {
         name: "set_color_white_balance",
-        description: "Set the white balance of the color stream. current_temperature is the temperature that the camera applies after the call.",
+        description: "Set the white balance of the color stream. Mode \"manual\" requires temperature, and mode \"auto\" takes none: a request that leaves temperature out in mode \"manual\", or gives it in mode \"auto\", gets an error reply with `rejected`. current_temperature is the temperature that the camera applies after the call.",
         request_message_format: {
           mode: { $type: "string", $description: "\"auto\" or \"manual\"." },
-          temperature: { $type: "i32", $description: "The manual color temperature in kelvin. Used when mode is \"manual\"." },
+          temperature: { $type: "i32", $optional: true, $description: "The manual color temperature in kelvin. Mode \"manual\" requires it, and mode \"auto\" refuses it." },
         },
         response_message_format: {
           current_temperature: "i32",
