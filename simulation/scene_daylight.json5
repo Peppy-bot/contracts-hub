@@ -26,10 +26,10 @@
       },
       {
         name: "set_daylight_time",
-        description: "Set the local date, the hour or both. An empty date keeps the current date and an empty time the current hour; a request with both empty is rejected. The clock runs on from the new moment at its rate.",
+        description: "Set the local date, the hour or both. A request gives date, time or both, and the one it leaves out stays as it is; a request that gives neither, and a date or a time sent empty, get an error reply with `rejected`. The clock runs on from the new moment at its rate.",
         request_message_format: {
-          date: "string",
-          time: "string",
+          date: { $type: "string", $optional: true, $description: "The local date to set. Absent, the date stays." },
+          time: { $type: "string", $optional: true, $description: "The local hour to set. Absent, the hour stays." },
         },
         response_message_format: {
           current_date: "string",
