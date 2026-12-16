@@ -69,7 +69,7 @@
         description: "Stops the task that runs now, whoever started it, as a cancel of its run does, and returns once the task has ended and the robot is at rest. The goal of that run fails with task_stopped. An abort that cannot stop the task, or after which the robot is not seen at rest, fails with `attempt_failed`, and its message says why. The action gives no feedback. An abort with no task running succeeds and names no task.",
         goal_service: {
           request_message_format: {
-            reason: { $type: "string", $description: "Why the task stops, for its record. Empty is accepted." },
+            reason: { $type: "string", $optional: true, $description: "Why the task stops, for its record; absent when the caller gives no reason. The implementer takes every reason, an empty one included, and never refuses an abort for its reason." },
           },
         },
         result_service: {

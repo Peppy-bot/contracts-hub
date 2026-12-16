@@ -6,7 +6,7 @@
     description: [
       "The sensor streams of a simulation's robots and the holds on them: which sensors each standing robot streams, at which rate, and which holders need them at their own rate.",
       "A sensor is a stream of a robot's rig that a relay carries to the stack (a camera); a sensor of the rig without a pair streams nothing and is not listed.",
-      "A paired sensor streams at 1 Hz (idle) while no holder holds it, and at its own rate (live) while one does, from its next period. A hold names a robot by the name it stands under, a holder, and some sensors of the robot by their names on the robot, or no sensor to hold every sensor the robot has now and pairs later. A hold lasts hold_ms from the call: the holder renews it with the same hold call before it lapses, about every third of hold_ms. A hold of a robot replaces the previous hold of the same holder on that robot. A release ends the hold of its holder on the robot at once. When the last hold of a sensor ends or lapses, the sensor goes back to 1 Hz. A robot that leaves the world takes its holds with it.",
+      "A paired sensor streams at 1 Hz (idle) while no holder holds it, and at its own rate (live) while one does, from its next period. A hold names a robot by the name it stands under, a holder, and some sensors of the robot by their names on the robot, or leaves sensors out to hold every sensor the robot has now and pairs later. A hold lasts hold_ms from the call: the holder renews it with the same hold call before it lapses, about every third of hold_ms. A hold of a robot replaces the previous hold of the same holder on that robot. A release ends the hold of its holder on the robot at once. When the last hold of a sensor ends or lapses, the sensor goes back to 1 Hz. A robot that leaves the world takes its holds with it.",
       "Every service answers the state after the call, in the same fields. sensors has one entry for each paired sensor of each standing robot, in the order the robots stand. The specification of a sensor is in the array of its kind, matched by robot and name: rgb_cameras for kind \"rgb_camera\", rgbd_cameras for kind \"rgbd_camera\". A call that gets an error reply changes nothing.",
       "Holds change what a simulation spends on its sensors, not what they show: this contract has no counterpart on a physical robot, whose sensors stream at their own rate all the time.",
     ],
@@ -62,11 +62,11 @@
       },
       {
         name: "hold",
-        description: "Hold sensors of a robot for holder, or renews that hold, for hold_ms. sensors names some sensors of the robot; empty holds every sensor it has now and pairs later. The hold gets an error reply with `rejected` when holder is empty or a name is not a sensor of the robot's rig, and with `resource_unavailable` when no robot stands under robot.",
+        description: "Hold sensors of a robot for holder, or renews that hold, for hold_ms. sensors names some sensors of the robot; absent, the hold holds every sensor it has now and pairs later. The hold gets an error reply with `rejected` when holder is empty, sensors is empty or a name is not a sensor of the robot's rig, and with `resource_unavailable` when no robot stands under robot.",
         request_message_format: {
           robot: "string",
           holder: "string",
-          sensors: { $type: "array", $items: "string" },
+          sensors: { $type: "array", $items: "string", $optional: true, $description: "The sensors to hold, by their names on the robot; absent, every sensor the robot has now and pairs later." },
         },
         response_message_format: {
           hold_ms: "u32",
