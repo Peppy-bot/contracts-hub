@@ -390,7 +390,7 @@
             fill: {
               $type: "object",
               $optional: true,
-              $description: "Initial contained liquid for a container asset; absent leaves the container empty. The initial liquid mass is the container's capacity at the spawned scale times fraction times fluid density, added to the dry vessel's mass (including any explicit mass override). Refused with `rejected` for a fluid that is not a fillable fluid class (including \"egg\"), for a fraction that is not a finite number above 0 and at most 1, for an asset with no container capacity, or by an implementer that simulates no contained liquid; the message names the cause.",
+              $description: "Initial contained liquid for a container asset; absent leaves the container empty. The initial liquid mass is the container's capacity at the spawned scale times fraction times fluid density, added to the dry vessel's mass (including any explicit mass override). Refused with `rejected` for a fluid that is not a fillable fluid class (including \"egg\"), for a fraction that is not a finite number above 0 and at most 1, for an asset with no container capacity, for a visual-only spawn (physics \"none\"), or by an implementer that simulates no contained liquid; the message names the cause.",
               fluid: { $type: "string", $description: "Fluid class id, such as \"water\", \"milk\", \"coffee\", \"cooking_oil\" or \"honey\"." },
               fraction: { $type: "f64", $description: "Share of the container's capacity, above 0 and at most 1." },
             },
