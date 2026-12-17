@@ -32,7 +32,7 @@
         response_message_format: {
           assets_json: {
             $type: "string",
-            $description: "The catalogue as a JSON array of brief entries. Every entry carries at least asset_id, display_name, description, kind (\"scene\", \"object\" or \"template\") and category; implementers may add engine-specific fields that each hold one number, string or boolean, and add no field that holds a list or an object: get_asset gives those. An implementer whose catalogue has versions gives the live version of each scene and of each object in version, a string as the contract description defines it, beside an asset_id with no version; a template entry has no version. An implementer that keeps the front of an object gives it in front, the side of its root that a person faces when they use it (\"+x\", \"-x\", \"+y\" or \"-y\"), for an object that has one. An implementer that keeps a texture budget gives the texture memory of each object in texture_memory_bytes, as the contract description defines it.",
+            $description: "The catalogue as a JSON array of brief entries. Every entry carries at least asset_id, display_name, description, kind (\"scene\", \"object\" or \"template\") and category; implementers may add engine-specific fields that each hold one number, string or boolean, and add no field that holds a list or an object: get_asset gives those. An implementer whose catalogue has versions gives the live version of each scene and of each object in version, a string as the contract description defines it, beside an asset_id with no version; a template entry has no version. An implementer that keeps the front of an object gives it in front, the side of its root that a person faces when they use it (\"+x\", \"-x\", \"+y\" or \"-y\"), for an object that has one. An implementer that keeps a texture budget gives the texture memory of each object in texture_memory_bytes, as the contract description defines it. An implementer that models containers gives the cavity capacity of each container object at scale 1 in capacity_m3 (m^3).",
           },
         },
       },
@@ -141,24 +141,13 @@
           contents: {
             $type: "array",
             $optional: true,
-            $description: "For an asset that holds a liquid: one entry for each phase of the liquid, with the centre of its mass in position.",
+            $description: "For an object that simulates liquid containment (inside its sealed shell or inside its container cavity): one entry per fluid class or phase physically inside now, with the centre of its mass in position. Empty when a vessel or drained shell holds no liquid now.",
             $items: {
               $type: "object",
-              phase: { $type: "string", $description: "The phase's id, such as \"yolk\"." },
-              mass: { $type: "f64", $description: "Its mass now (kg). It drops as water boils off." },
-              in_shell: { $type: "f64", $description: "The share of that mass inside the shell, 0 to 1; 0 for an object without a shell." },
+              phase: { $type: "string", $description: "The fluid class or phase id, such as \"water\", \"coffee\" or \"yolk\"." },
+              mass: { $type: "f64", $description: "Its mass physically inside this object now (kg). It drops as liquid pours out or water boils off." },
               position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
               spread: { $type: "f64", $description: "The radius around the centre, in the horizontal plane, that holds 95 % of that mass (m)." },
-              below: {
-                $type: "object",
-                $description: "What the phase rests on: the object itself while its shell holds most of the phase, else what a ray straight down from the centre meets first past the whole object, named as scene_view's locate_in_view names a thing.",
-                kind: { $type: "string", $description: "\"object\", \"robot\", \"floor\" or \"backdrop\"; \"\" when the ray meets nothing." },
-                object_id: { $type: "string", $description: "For an object: its object_id." },
-                asset_id: { $type: "string", $description: "For an object: its \"object/<id>\" asset." },
-                robot: { $type: "string", $description: "For a robot: its name." },
-                part: { $type: "string", $description: "For a robot: the part the ray meets, an arm or a gripper under the name the robot's limbs answer to, or \"body\" for the rest of the robot." },
-                name: { $type: "string", $description: "For \"backdrop\": the name the scene gives the piece." },
-              },
               set: { $type: "f64", $description: "How far the phase has set, a mean over its mass, 0 to 1." },
               browned: { $type: "f64", $description: "How far the phase has browned, a mean over its mass, 0 to 1." },
               temperature_c: { $type: "f64", $description: "Its temperature, the mean over its mass (degrees C)." },
@@ -167,11 +156,22 @@
           membranes: {
             $type: "array",
             $optional: true,
-            $description: "For each phase of the contents that a membrane holds, such as a yolk: whether the membrane is whole.",
+            $description: "For each membrane-bound phase physically inside this object (its sealed shell or its container cavity), such as a yolk: its source object, its phase and whether the membrane is whole.",
             $items: {
               $type: "object",
+              source: { $type: "string", $description: "The object_id of the source object that originally held this membrane, distinguishing individual membranes in the same vessel." },
               phase: "string",
               whole: "bool",
+            },
+          },
+          absorbed: {
+            $type: "array",
+            $optional: true,
+            $description: "For an object with a liquid sink, such as soil in a plant pot: total liquid mass absorbed into the sink, one entry per fluid class.",
+            $items: {
+              $type: "object",
+              fluid: { $type: "string", $description: "The fluid class id, such as \"water\"." },
+              mass: { $type: "f64", $description: "Total mass of this fluid absorbed by the sink (kg)." },
             },
           },
           crush: {
@@ -199,6 +199,56 @@
               $type: "object",
               name: { $type: "string", $description: "The heater's name, such as \"zone_front_left\" or \"oven\"." },
               temperature_c: { $type: "f64", $description: "Degrees C." },
+            },
+          },
+        },
+      },
+      {
+        name: "get_uncontained_liquid",
+        description: "Report free liquid in the world that lies outside every unbroken container cavity and sealed shell, grouped into spatially connected pools, as of `timestamp`. Every free particle outside vessels and sinks appears in exactly one pool, so no liquid is counted twice against object contents or sink totals. Empty pools when no uncontained liquid exists.",
+        response_message_format: {
+          frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+          timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
+          pools: {
+            $type: "array",
+            $description: "Spatially clustered pools of uncontained liquid, sorted by descending total mass.",
+            $items: {
+              $type: "object",
+              mass: { $type: "f64", $description: "Total mass of liquid in this pool (kg)." },
+              position: { $type: "array", $items: "f64", $length: 3, $description: "Centre of mass x, y, z (m)." },
+              spread: { $type: "f64", $description: "Radius around the centre in the horizontal plane holding 95 % of the pool's mass (m)." },
+              support: {
+                $type: "object",
+                $description: "What the pool rests on, from particle contacts; kind is \"\" when airborne.",
+                kind: { $type: "string", $description: "\"object\", \"robot\", \"floor\", \"backdrop\" or \"\" when airborne." },
+                object_id: { $type: "string", $description: "For an object: its object_id." },
+                asset_id: { $type: "string", $description: "For an object: its \"object/<id>\" asset." },
+                robot: { $type: "string", $description: "For a robot: its name." },
+                part: { $type: "string", $description: "For a robot: the part in contact, an arm or gripper name, or \"body\"." },
+                name: { $type: "string", $description: "For \"backdrop\": the name the scene gives the piece." },
+              },
+              contents: {
+                $type: "array",
+                $description: "Mass and thermal or cooking state of each fluid class or phase in this pool.",
+                $items: {
+                  $type: "object",
+                  phase: { $type: "string", $description: "The fluid class or phase id, such as \"water\" or \"yolk\"." },
+                  mass: { $type: "f64", $description: "Mass of this class or phase in the pool (kg)." },
+                  set: { $type: "f64", $description: "How far the phase has set, a mean over its mass, 0 to 1." },
+                  browned: { $type: "f64", $description: "How far the phase has browned, a mean over its mass, 0 to 1." },
+                  temperature_c: { $type: "f64", $description: "Mean temperature over its mass (degrees C)." },
+                },
+              },
+              membranes: {
+                $type: "array",
+                $description: "Membrane-bound phases present in this pool.",
+                $items: {
+                  $type: "object",
+                  source: { $type: "string", $description: "The object_id of the source object that originally held this membrane." },
+                  phase: "string",
+                  whole: "bool",
+                },
+              },
             },
           },
         },
@@ -337,6 +387,13 @@
               landmark: { $type: "string", $description: "That object's landmark at its belt end, by name." },
               own_landmark: { $type: "string", $description: "The landmark of the asset that meets it, by name." },
             },
+            fill: {
+              $type: "object",
+              $optional: true,
+              $description: "Initial contained liquid for a container asset; absent leaves the container empty. The initial liquid mass is the container's capacity at the spawned scale times fraction times fluid density, added to the dry vessel's mass (including any explicit mass override). Refused with `rejected` for a fluid that is not a fillable fluid class (including \"egg\"), for a fraction that is not a finite number above 0 and at most 1, for an asset with no container capacity, or by an implementer that simulates no contained liquid; the message names the cause.",
+              fluid: { $type: "string", $description: "Fluid class id, such as \"water\", \"milk\", \"coffee\", \"cooking_oil\" or \"honey\"." },
+              fraction: { $type: "f64", $description: "Share of the container's capacity, above 0 and at most 1." },
+            },
           },
         },
         feedback_topic: {
@@ -388,7 +445,7 @@
       },
       {
         name: "resize_object",
-        description: "Change the size of an object where it stands, and end once the world holds it at its new size. The goal gives scale, for an instance of an asset, or height_m, for a riser of scene_workspace, and leaves the other one out. An instance of an asset, spawned by a caller or placed by the loaded scene, takes its new uniform scale: each of its lengths changes by the ratio of the new scale to the scale it has, and its mass by the cube of that ratio, so its density stays. Its origin moves along z alone, so that its lowest point stays at its height: the object does not sink into what holds it up and does not stand above it. An object of which nothing collides has no such point, and its origin stays where it is. It keeps its orientation and stands still at its new size. A part of it that turns keeps its angle, and a part that slides keeps its share of its travel. Each control of it that a caller set to a length or to a speed changes by that ratio, within the bounds of the control at the new scale. The other objects and the robots keep their state. The resize ends the raise of the object and each stand at a work surface of it, as a move of the object does: each riser of them stays where it stands, as a spawned object. A riser takes its new height, the height of the top of its deck above its origin, and its origin stays where it stands. A riser that its stand or its raise left changes each side of its deck by the ratio of the new height to the height it has. A riser that belongs to a stand or a raise keeps its deck, which is built to the base of its robot or to the footprint of its object, and changes its height alone: its robot stands again on a riser of that height at the same side of its work surface, with the same offset, as stand_at of scene_workspace stands it, or its object stands again on a riser of that height with what it carries, as raise_object of scene_workspace stands it, and the resize is refused and fails as that stand or that raise is. The resize is refused with `rejected` when it gives both scale and height_m or neither, for an object_id that names no object, for a scale given for a riser, for a height_m given for an instance of an asset, for a scale that is not a finite number from 0.01 to 100, for a height_m that is not from 0.10 m to 0.80 m, the heights of a riser, for a riser that its stand or its raise left whose deck would have a side shorter than 0.20 m, for an object that the loaded scene joins to another one by a weld or a connect joint, and for a part of a room, such as a wall, a floor or a ceiling. A robot is no object, and no resize changes it. It fails with `precondition_failed`, and the world stands as it stood, when the placement rules that the contract description names refuse the object at its new size where it stands, for an object with a piece that broke off, for an object whose liquid left its shell, for an object whose liquid no shell holds, and for a size at which a sprung part of the object is not stable. It fails with `attempt_failed` when the world does not build with the object at its new size. An implementer that resizes no object refuses each goal with `rejected`. The action gives no feedback. The result gives the size the object now has.",
+        description: "Change the size of an object where it stands, and end once the world holds it at its new size. The goal gives scale, for an instance of an asset, or height_m, for a riser of scene_workspace, and leaves the other one out. An instance of an asset, spawned by a caller or placed by the loaded scene, takes its new uniform scale: each of its lengths changes by the ratio of the new scale to the scale it has, and its mass by the cube of that ratio, so its density stays. Its origin moves along z alone, so that its lowest point stays at its height: the object does not sink into what holds it up and does not stand above it. An object of which nothing collides has no such point, and its origin stays where it is. It keeps its orientation and stands still at its new size. A part of it that turns keeps its angle, and a part that slides keeps its share of its travel. Each control of it that a caller set to a length or to a speed changes by that ratio, within the bounds of the control at the new scale. The other objects and the robots keep their state. The resize ends the raise of the object and each stand at a work surface of it, as a move of the object does: each riser of them stays where it stands, as a spawned object. A riser takes its new height, the height of the top of its deck above its origin, and its origin stays where it stands. A riser that its stand or its raise left changes each side of its deck by the ratio of the new height to the height it has. A riser that belongs to a stand or a raise keeps its deck, which is built to the base of its robot or to the footprint of its object, and changes its height alone: its robot stands again on a riser of that height at the same side of its work surface, with the same offset, as stand_at of scene_workspace stands it, or its object stands again on a riser of that height with what it carries, as raise_object of scene_workspace stands it, and the resize is refused and fails as that stand or that raise is. The resize is refused with `rejected` when it gives both scale and height_m or neither, for an object_id that names no object, for a scale given for a riser, for a height_m given for an instance of an asset, for a scale that is not a finite number from 0.01 to 100, for a height_m that is not from 0.10 m to 0.80 m, the heights of a riser, for a riser that its stand or its raise left whose deck would have a side shorter than 0.20 m, for an object that the loaded scene joins to another one by a weld or a connect joint, and for a part of a room, such as a wall, a floor or a ceiling. A robot is no object, and no resize changes it. It fails with `precondition_failed`, and the world stands as it stood, when the placement rules that the contract description names refuse the object at its new size where it stands, for an object with a piece that broke off, for a shell-sealed liquid object whose liquid left its shell, and for a size at which a sprung part of the object is not stable. For a container holding contained liquid, resizing scales its cavity capacity by the cube of the scale ratio, retains its liquid mass, composition and temperature, and spills any volume above the new capacity over the lip as free liquid (throttled by the awake particle limit when saturated, retaining overflow until capacity returns). It fails with `attempt_failed` when the world does not build with the object at its new size. An implementer that resizes no object refuses each goal with `rejected`. The action gives no feedback. The result gives the size the object now has.",
         goal_service: {
           request_message_format: {
             object_id: { $type: "string", $description: "The object to resize, by the id get_objects_list gives: a spawned object, an object of the scene or a riser of scene_workspace." },
