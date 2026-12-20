@@ -60,8 +60,9 @@
               has_gripper: { $type: "bool", $description: "Whether the arm carries a gripper." },
               gripper_kind: {
                 $type: "string",
+                $enum: ["parallel_jaw", "single_jaw", "suction", "dexterous_hand"],
                 $optional: true,
-                $description: "Kind of gripper carried by the arm, such as \"parallel_jaw\" or \"single_jaw\"; absent when has_gripper is false or unspecified.",
+                $description: "Kind of gripper carried by the arm; absent when has_gripper is false or unspecified.",
               },
               rated_payload_kg: {
                 $type: "f64",
