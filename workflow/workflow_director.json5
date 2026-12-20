@@ -45,7 +45,7 @@
     services: [
       {
         name: "robots",
-        description: "The fleet listing within the allowed contracts: each robot with only its allowed contracts, and the pinned document of each of those contracts. Refused with resource_unavailable before the director has read the fleet listing.",
+        description: "The fleet listing within the allowed contracts: each robot with only its allowed contracts, the pinned document of each of those contracts, and the director's allowed contracts list. Refused with resource_unavailable before the director has read the fleet listing.",
         response_message_format: {
           halted: "bool",
           robots: {
@@ -75,6 +75,11 @@
           documents: {
             $type: "array",
             $items: { $type: "object", name: "string", tag: "string", sha256: "string", document: "string" },
+          },
+          allowed_contracts: {
+            $type: "array",
+            $items: "string",
+            $description: "Each contract the director allows runs to command, as `name:tag`, in sorted order.",
           },
         },
       },

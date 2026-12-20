@@ -1,0 +1,99 @@
+{
+  peppy_schema: "contract/v1",
+  manifest: {
+    name: "robot_capabilities",
+    tag: "v1",
+    description: [
+      "The physical capabilities of one robot: its locomotion, its arms and their grippers, and its sensors, so clients read what a robot can physically do without keeping a list of models.",
+      "Served for the whole session of the robot, ready or not, matching robot_identity and robot_guide. Any simulated, physical, or custom robot node can implement this contract.",
+    ],
+  },
+  interfaces: {
+    services: [
+      {
+        name: "get_capabilities",
+        description: "Give the physical capabilities of this robot: locomotion, arms, and sensors. The answer holds for the whole session of the robot, ready or not.",
+        response_message_format: {
+          locomotion: {
+            $type: "object",
+            $description: "How the robot moves or stands in the world.",
+            kind: {
+              $type: "string",
+              $enum: ["fixed", "wheeled_differential", "wheeled_omnidirectional", "legged", "aerial"],
+              $description: "The locomotion class of the robot.",
+            },
+            mount: {
+              $type: "string",
+              $enum: ["floor_standing", "table_clamped", "wall_mounted"],
+              $optional: true,
+              $description: "How a fixed robot is mounted; present for fixed robots and absent for mobile robots.",
+            },
+            max_linear_speed_m_s: {
+              $type: "f64",
+              $optional: true,
+              $description: "Maximum linear travel speed (m/s) for a mobile robot; absent for fixed robots.",
+            },
+            terrain: {
+              $type: "string",
+              $enum: ["flat_indoor", "rough_outdoor"],
+              $optional: true,
+              $description: "Terrain class the mobile robot traverses; absent for fixed robots.",
+            },
+            climbs_stairs: {
+              $type: "bool",
+              $optional: true,
+              $description: "Whether the mobile robot can climb stairs; absent for fixed robots.",
+            },
+            carrying_payload_kg: {
+              $type: "f64",
+              $optional: true,
+              $description: "Rated carrying payload (kg) of the mobile platform; absent for fixed robots.",
+            },
+          },
+          arms: {
+            $type: "array",
+            $description: "Each manipulator arm of the robot, in the robot's arm order; empty for a robot with no arms.",
+            $items: {
+              $type: "object",
+              name: { $type: "string", $description: "The arm's name, matching limb_motion and limb_state." },
+              dof: { $type: "u32", $description: "Number of independent joints of the arm." },
+              has_gripper: { $type: "bool", $description: "Whether the arm carries a gripper." },
+              gripper_kind: {
+                $type: "string",
+                $optional: true,
+                $description: "Kind of gripper carried by the arm, such as \"parallel_jaw\" or \"single_jaw\"; absent when has_gripper is false or unspecified.",
+              },
+              rated_payload_kg: {
+                $type: "f64",
+                $optional: true,
+                $description: "Rated payload per arm (kg).",
+              },
+              approx_reach_m: {
+                $type: "f64",
+                $optional: true,
+                $description: "Approximate reach (m) derived from the arm chain link lengths.",
+              },
+            },
+          },
+          sensors: {
+            $type: "array",
+            $description: "Each sensor carried by the robot, in the robot's sensor order; empty for a robot with no sensors.",
+            $items: {
+              $type: "object",
+              name: { $type: "string", $description: "The sensor's name on the robot." },
+              kind: {
+                $type: "string",
+                $enum: ["rgb_camera", "rgbd_camera", "lidar_2d"],
+                $description: "The sensor kind.",
+              },
+              mounted_on: {
+                $type: "string",
+                $description: "Carrying arm name, or \"\" for a sensor mounted on the base.",
+              },
+            },
+          },
+        },
+      },
+    ],
+  },
+}

@@ -121,6 +121,11 @@
         path: "cameras/rgbd_camera.json5"
       }
     },
+    robot_capabilities: {
+      v1: {
+        path: "robot/robot_capabilities.json5"
+      }
+    },
     robot_guide: {
       v1: {
         path: "robot/robot_guide.json5"
