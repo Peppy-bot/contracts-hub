@@ -65,7 +65,7 @@ jobs:
           mkdir -p "$HOME"
           curl -fsSL --connect-timeout 10 --max-time 120 \
             https://claude.ai/install.sh -o "$HOME/install.sh"
-          bash "$HOME/install.sh" 2.1.269
+          bash "$HOME/install.sh"
           printf '%s\n' "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Analyze goals with Claude

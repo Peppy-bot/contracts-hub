@@ -1035,6 +1035,8 @@ class ClaudeInvocationTests(unittest.TestCase):
             self.payload,
         )
         argv = captured["argv"]
+        self.assertEqual(argv[argv.index("--model") + 1], "opus")
+        self.assertEqual(argv[argv.index("--effort") + 1], "high")
         self.assertEqual(argv[argv.index("--tools") + 1], "")
         self.assertIn("--safe-mode", argv)
         self.assertIn("--strict-mcp-config", argv)
