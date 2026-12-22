@@ -16,7 +16,7 @@ import tempfile
 import unicodedata
 from urllib.parse import quote
 
-CLAUDE_MODEL = "claude-opus-5"
+CLAUDE_MODEL = "claude-opus-5-6"
 CLAUDE_EFFORT = "high"
 COMMENT_MARKER = "<!-- peppy-contract-similarity -->"
 MAX_BLOB_BYTES = 128 * 1024

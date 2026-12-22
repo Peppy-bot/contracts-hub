@@ -138,7 +138,7 @@ created with `claude setup-token`. An organization secret must explicitly grant 
 access. A secret stored only in another repository, such as `peppy`, is not shared automatically.
 Until the secret is configured, contract changes receive an unavailable-review notice.
 
-The workflow uses Claude Code `2.1.269` with `claude-opus-5`. Its `pull_request_target` job runs
+The workflow uses Claude Code `2.1.354` with `claude-opus-5-6`. Its `pull_request_target` job runs
 only trusted base-revision scripts. PR files are read as Git objects, never checked out or
 executed. Claude runs without tools, MCP servers, skills, or repository customizations, in an
 isolated temporary environment without the GitHub token. Separate trusted code validates the
