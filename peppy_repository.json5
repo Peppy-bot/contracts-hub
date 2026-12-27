@@ -46,6 +46,11 @@
         path: "robot/component_ready.json5"
       }
     },
+    drive_link: {
+      v1: {
+        path: "robot/drive_link.json5"
+      }
+    },
     episode_recording: {
       v1: {
         path: "recording/episode_recording.json5"
