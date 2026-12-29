@@ -31,7 +31,7 @@ The description of a contract is a list of paragraphs, and each topic, service a
 
 ## Geometry fields
 
-Every point, orientation, pose and velocity of a contract or a pairing takes one of seven shapes, written with the same fields in every contract and pairing, as `geometry_msgs` names them:
+Every point, orientation, pose and velocity of a contract takes one of seven shapes, written with the same fields in every contract, as `geometry_msgs` names them:
 
 | Shape | Fields |
 |---|---|
@@ -54,9 +54,9 @@ Every point, orientation, pose and velocity of a contract or a pairing takes one
 - A sensor message's `header` holds `frame`, the sensor's frame, `timestamp` and `capture_index`, the capture counter.
 
 ```json5
-// The fields, as each contract and pairing writes them.
+// The fields, as each contract writes them.
 frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },  // in a report, and in a command whose member requires its frame
-frame: { $type: "string", $optional: true, $description: "The frame of the record's values, as transforms names frames; absent, the robot frame." },  // in a command of a robot contract or pairing
+frame: { $type: "string", $optional: true, $description: "The frame of the record's values, as transforms names frames; absent, the robot frame." },  // in a command of a robot contract
 frame: { $type: "string", $optional: true, $description: "The frame of the record's values, as transforms names frames; absent, world." },  // in a command of a simulation contract
 frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames; a sensor's values are in frame through the sensor's own geometry." },  // in a sensor message's header and in a camera's depth_to_color
 frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames; the record's twist is in child_frame." },  // in an odometry record

@@ -56,6 +56,11 @@
         path: "recording/episode_recording.json5"
       }
     },
+    gripper_link: {
+      v1: {
+        path: "robot/gripper_link.json5"
+      }
+    },
     headset: {
       v1: {
         path: "teleop/headset.json5"
@@ -69,6 +74,11 @@
     item_perception: {
       v1: {
         path: "robot/item_perception.json5"
+      }
+    },
+    joint_link: {
+      v1: {
+        path: "robot/joint_link.json5"
       }
     },
     lidar_2d: {
@@ -109,6 +119,11 @@
     openarm_governor_control: {
       v1: {
         path: "openarm/governor_control.json5"
+      }
+    },
+    pose_link: {
+      v1: {
+        path: "robot/pose_link.json5"
       }
     },
     postures: {
