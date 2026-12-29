@@ -1,0 +1,45 @@
+{
+  peppy_schema: "contract/v1",
+  manifest: {
+    name: "pose_link",
+    tag: "v1",
+    description: [
+      "The Cartesian control conversation between one device's end-effector and the node that drives it: the writer streams the pose it wants, and the implementer, the device's node, streams back the pose it measures. One instance at a time is the writer, by the write access that Peppy gives for each end-effector. The device runs with no writer, and every consumer reads its pose_states, with a writer or without one.",
+      "The turn of a writer is the time from the moment it gets the write access of the end-effector until it gives it back, stops or loses it. When the turn ends, the writer's stream ends with it, the implementer discards the targets it keeps from that turn, and the device keeps holding where it was last commanded. A setpoint of a turn that ended counts as no setpoint, one that the implementer received before and has not applied yet included. A writer that starts a turn starts from the newest pose_states, as another node can have moved the device since its last turn. The write access covers pose_setpoints alone, and it replaces no robot lease, no hold and no limit.",
+      "A joint vector is not a pose; it has its own joint_link contract.",
+      "Pose conventions, identical in both directions: each message is a pose of the implementer's end-effector with its frame and its timestamp, position in meters, [x, y, z], and orientation a unit quaternion [x, y, z, w], scalar last. pose_states gives the implementer's robot frame, the robot frame of transforms, and a setpoint with no frame lies in it. Timestamps are on the clock of transforms, which the implementer's instance reads, the simulation clock in a simulation. The implementer places each setpoint by its tree at its timestamp, as transforms defines a lookup: a setpoint in the robot frame names where the robot frame stood at its timestamp. A setpoint with no timestamp is placed by the latest transforms when the implementer takes it; a setpoint in the robot frame with no timestamp names where the robot frame stands then. A writer that means a pose relative to the robot frame as it stands leaves the timestamp out, and so does a writer whose clock is not the clock of transforms. A setpoint that the implementer cannot place, and one whose orientation's squared norm lies 0.01 or more from 1, the tolerance of tf2's buffer that transforms names, count as no setpoint: the implementer drops them, and normalizes each orientation it takes. The end-effector link and the kinematic chain are fixed properties of the implementer.",
+      "A backbone that implements this contract holds its end-effector in robot_stop's fleet hold, while the stack is halted and while it has no fleet listing: it drops each setpoint, and follows the writer again from its next setpoint once the hold ends.",
+    ],
+  },
+  interfaces: {
+    topics: [
+      {
+        name: "pose_setpoints",
+        description: "The end-effector pose that the writer wants, given in frame at timestamp, which the implementer places as the contract's description says.",
+        emitted_by: "consumer",
+        // High-frequency stream where only the latest setpoint matters;
+        // occasional drops are acceptable.
+        qos_profile: "sensor_data",
+        message_format: {
+          frame: { $type: "string", $optional: true, $description: "The frame of the record's values, as transforms names frames; absent, the robot frame." },
+          timestamp: { $type: "time", $optional: true, $description: "The time on the clock of transforms at which the values hold. A command leaves it out for the latest time; a report leaves it out for values that hold at every time." },
+          position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+          orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+        },
+      },
+      {
+        name: "pose_states",
+        description: "The end-effector pose that the implementer measures, in frame, its robot frame, at timestamp, the time of the measurement.",
+        // High-frequency stream where only the latest state matters;
+        // occasional drops are acceptable.
+        qos_profile: "sensor_data",
+        message_format: {
+          frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+          timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
+          position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+          orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+        },
+      },
+    ],
+  },
+}

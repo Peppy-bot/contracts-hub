@@ -5,7 +5,7 @@
     tag: "v1",
     description: [
       "The measured state of every limb of a multi-arm manipulator, as one whole-robot snapshot per message: joint positions, the gripper grasp-point pose of each arm, and each gripper's opening.",
-      "Names match limb_motion addressing: the same arm and gripper names select limbs there and label them here, and get_limb_names answers them on demand, so a consumer can address a limb and size the arrays before a snapshot arrives. Distinct from the streamed per-pair states on the joint_link / gripper_link / pose_link pairings: this is a robot-wide summary any consumer can read without holding a pairing.",
+      "Names match limb_motion addressing: the same arm and gripper names select limbs there and label them here, and get_limb_names answers them on demand, so a consumer can address a limb and size the arrays before a snapshot arrives. Distinct from the states that each limb streams alone on joint_link, gripper_link and pose_link: this is one summary of the whole robot.",
       "Slicing rule for the per-arm arrays, all index-aligned with arm_names:",
       "joint_positions concatenates each arm's joints in arm_names order; arm i's vector starts at the sum of joints_per_arm[0..i] and runs joints_per_arm[i] entries.",
       "grasp_points holds one grasp-point pose per arm, in arm_names order.",

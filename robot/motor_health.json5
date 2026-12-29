@@ -4,7 +4,7 @@
     name: "motor_health",
     tag: "v1",
     description: [
-      "Per-motor health telemetry for one motor-bearing component: an evaluated severity per motor plus the load and temperature readings behind it. Any device with motors can produce this; a consumer that only needs the raw effort reads it off the device's own joint_link instead.",
+      "Per-motor health telemetry for one motor-bearing component: an evaluated severity per motor plus the load and temperature readings behind it. Any device with motors can produce this; a consumer that only needs the raw effort reads it off the joint_states of the device's joint_link instead.",
       "The producing instance is the component: a report covers every motor of the instance that sent it, as the transport identifies it.",
       "Vector conventions:",
       "Vectors are index-aligned and carry one entry per motor in the component's fixed motor order, matching the order its joint_link uses. A reading vector is either empty or exactly as long as `level`; consumers reject any other length rather than guessing an alignment.",
