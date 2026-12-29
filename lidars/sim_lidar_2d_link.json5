@@ -1,0 +1,39 @@
+{
+  peppy_schema: "contract/v1",
+  manifest: {
+    name: "sim_lidar_2d_link",
+    tag: "v1",
+    description: [
+      "A 2-D lidar that a simulation engine sweeps, as a viewer such as the sim_lidar relay reads it: its scans. An engine offers each lidar of each robot as a named endpoint of one slot, <robot>.<lidar> or, for a robot outside any copy, <lidar>, and a viewer links to the one endpoint it reads. The engine sweeps a lidar while something is linked to its endpoint.",
+      "Scan messages match the lidar_2d contract's scan_stream field for field, under that contract's conventions for the sensor frame, the rays, the two range marks and the timestamps, so the viewer publishes a scan under that contract unchanged. Each scan's header names the sensor frame: the frame that sensor_mounts' describe_sensors gives for the lidar's name on the robot, as lidar_2d's scan_stream names it. Timestamps are on the simulation clock.",
+      "A simulated depth camera implements sim_rgbd_camera_link.",
+    ],
+  },
+  interfaces: {
+    topics: [
+      {
+        name: "scan_stream",
+        description: "Each scan that the lidar measures, one per sweep, as lidar_2d's scan_stream carries it.",
+        // High-frequency stream where only the latest scan matters;
+        // occasional drops are acceptable.
+        qos_profile: "sensor_data",
+        message_format: {
+          header: {
+            $type: "object",
+            $description: "The scan's frame, the sensor frame, the time of its ray 0 and the capture counter of the scan.",
+            frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames; a sensor's values are in frame through the sensor's own geometry." },
+            timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
+            capture_index: { $type: "u32", $description: "The capture counter of the scan." },
+          },
+          min_angle_rad: { $type: "f32", $description: "The angle of the first ray (rad)." },
+          angle_increment_rad: { $type: "f32", $description: "The angle between one ray and the next (rad), above 0." },
+          time_increment_s: { $type: "f32", $description: "The time from one ray to the next (s): below 0 for a lidar that sweeps clockwise, and 0 for one that measures every ray at once." },
+          min_range_m: { $type: "f32", $description: "The nearest range the lidar measures (m), 0 or above." },
+          max_range_m: { $type: "f32", $description: "The farthest range the lidar measures (m), above min_range_m and below 10000." },
+          ranges: { $type: "array", $items: "f32", $description: "The range of each ray (m), in ray order; 0 and 10000 are the two marks of lidar_2d's description." },
+          intensities: { $type: "array", $items: "f32", $description: "The intensity of each ray, in the simulation's own unit and in ray order; empty for a lidar that measures none." },
+        },
+      },
+    ],
+  },
+}
