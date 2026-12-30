@@ -28,8 +28,8 @@
               mode: { $type: "string", $description: "\"idle\" (1 Hz) or \"live\" (the sensor's own rate)." },
               holders: { $type: "array", $items: "string", $description: "The holders whose holds hold this sensor, in the order they first held it; empty while idle." },
               requested_hz: { $type: "f32", $description: "The rate of the mode (Hz)." },
-              measured_hz: { $type: "f32", $description: "The rate of the frames the sensor delivered in its mode, over the last few seconds (Hz); 0 before a second frame." },
-              health: { $type: "string", $description: "\"ok\", or \"no_data\" when the sensor delivered nothing for three periods of its requested rate." },
+              measured_hz: { $type: "f32", $description: "The rate of the frames the sensor delivered in its mode, over the last 5 s (Hz); 0 with fewer than two frames in that time." },
+              health: { $type: "string", $description: "The first of these that applies. \"no_data\": the sensor delivered nothing for 5 s, counted from its last frame or, before a first frame, from the start of its mode. \"slow\": it delivered nothing for three periods of requested_hz, or measured_hz is above 0 and below half of requested_hz. \"ok\": every other case. The rule is the same for an idle sensor and a live one." },
             },
           },
           rgb_cameras: {
@@ -81,7 +81,7 @@
               holders: { $type: "array", $items: "string" },
               requested_hz: "f32",
               measured_hz: "f32",
-              health: "string",
+              health: { $type: "string", $description: "\"no_data\", \"slow\" or \"ok\", by the rule that get_state gives." },
             },
           },
           rgb_cameras: {
@@ -132,7 +132,7 @@
               holders: { $type: "array", $items: "string" },
               requested_hz: "f32",
               measured_hz: "f32",
-              health: "string",
+              health: { $type: "string", $description: "\"no_data\", \"slow\" or \"ok\", by the rule that get_state gives." },
             },
           },
           rgb_cameras: {
