@@ -13,52 +13,54 @@
     ],
   },
   interfaces: {
-    topics: [
-      {
-        name: "video_stream",
-        description: "The color pictures of the camera, as it captures them. data holds one image of width by height pixels in encoding.",
-        qos_profile: "sensor_data",
-        message_format: {
-          header: {
-            $type: "object",
-            $description: "The camera's frame, the capture time and the capture counter of the picture.",
-            frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames; a sensor's values are in frame through the sensor's own geometry." },
-            timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
-            capture_index: { $type: "u32", $description: "The capture-pair counter, shared by the color picture and the depth picture of one capture." },
-            align_mode: { $type: "string", $description: "How the color and depth pictures are aligned, e.g. \"none\", \"depth_to_color\" or \"color_to_depth\"." },
-          },
-          encoding: { $type: "string", $description: "The encoding of data, e.g. \"rgb8\", \"bgr8\", \"yuyv\" or \"mjpeg\"." },
-          width: "u32",
-          height: "u32",
-          data: {
-            $type: "array",
-            $items: "u8",
-          },
-        },
-      },
-      {
-        name: "depth_stream",
-        description: "The depth pictures of the camera, as it captures them. data holds one depth sample per pixel, width by height, in encoding. A sample times the depth_unit of depth_stream_info is the depth in meters, and 0 marks a pixel that the camera measured nothing at.",
-        qos_profile: "sensor_data",
-        message_format: {
-          header: {
-            $type: "object",
-            $description: "The camera's frame, the capture time and the capture counter of the picture.",
-            frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames; a sensor's values are in frame through the sensor's own geometry." },
-            timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
-            capture_index: { $type: "u32", $description: "The capture-pair counter, shared by the color picture and the depth picture of one capture." },
-            align_mode: { $type: "string", $description: "How the color and depth pictures are aligned, e.g. \"none\", \"depth_to_color\" or \"color_to_depth\"." },
-          },
-          encoding: { $type: "string", $description: "The encoding of data, e.g. \"z16\" (u16 little-endian)." },
-          width: "u32",
-          height: "u32",
-          data: {
-            $type: "array",
-            $items: "u8",
+    topics: {
+      emits: [
+        {
+          name: "video_stream",
+          description: "The color pictures of the camera, as it captures them. data holds one image of width by height pixels in encoding.",
+          qos_profile: "sensor_data",
+          message_format: {
+            header: {
+              $type: "object",
+              $description: "The camera's frame, the capture time and the capture counter of the picture.",
+              frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames; a sensor's values are in frame through the sensor's own geometry." },
+              timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
+              capture_index: { $type: "u32", $description: "The capture-pair counter, shared by the color picture and the depth picture of one capture." },
+              align_mode: { $type: "string", $description: "How the color and depth pictures are aligned, e.g. \"none\", \"depth_to_color\" or \"color_to_depth\"." },
+            },
+            encoding: { $type: "string", $description: "The encoding of data, e.g. \"rgb8\", \"bgr8\", \"yuyv\" or \"mjpeg\"." },
+            width: "u32",
+            height: "u32",
+            data: {
+              $type: "array",
+              $items: "u8",
+            },
           },
         },
-      },
-    ],
+        {
+          name: "depth_stream",
+          description: "The depth pictures of the camera, as it captures them. data holds one depth sample per pixel, width by height, in encoding. A sample times the depth_unit of depth_stream_info is the depth in meters, and 0 marks a pixel that the camera measured nothing at.",
+          qos_profile: "sensor_data",
+          message_format: {
+            header: {
+              $type: "object",
+              $description: "The camera's frame, the capture time and the capture counter of the picture.",
+              frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames; a sensor's values are in frame through the sensor's own geometry." },
+              timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
+              capture_index: { $type: "u32", $description: "The capture-pair counter, shared by the color picture and the depth picture of one capture." },
+              align_mode: { $type: "string", $description: "How the color and depth pictures are aligned, e.g. \"none\", \"depth_to_color\" or \"color_to_depth\"." },
+            },
+            encoding: { $type: "string", $description: "The encoding of data, e.g. \"z16\" (u16 little-endian)." },
+            width: "u32",
+            height: "u32",
+            data: {
+              $type: "array",
+              $items: "u8",
+            },
+          },
+        },
+      ],
+    },
     services: [
       {
         name: "video_stream_info",

@@ -15,33 +15,35 @@
     ],
   },
   interfaces: {
-    topics: [
-      {
-        name: "limb_states",
-        description: "One snapshot of the measured state of every limb of the robot: the joints and the grasp-point pose of each arm, and the opening of each gripper, captured at timestamp.",
-        // High-frequency stream where only the latest snapshot matters;
-        // occasional drops are acceptable.
-        qos_profile: "sensor_data",
-        message_format: {
-          frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
-          timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
-          arm_names: { $type: "array", $items: "string", $description: "The implementer's fixed set of arm names (e.g. \"left_arm\"), in its fixed order." },
-          joints_per_arm: { $type: "array", $items: "u32", $description: "Joint count of each arm, index-aligned with arm_names." },
-          joint_positions: { $type: "array", $items: "f64", $description: "Measured joint positions (rad for revolute joints, m for prismatic), each arm's vector concatenated in arm_names order per the slicing rule of this contract." },
-          grasp_points: {
-            $type: "array",
-            $description: "The measured grasp-point pose of each arm, in the robot frame, frame, at timestamp, in arm_names order.",
-            $items: {
-              $type: "object",
-              position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
-              orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+    topics: {
+      emits: [
+        {
+          name: "limb_states",
+          description: "One snapshot of the measured state of every limb of the robot: the joints and the grasp-point pose of each arm, and the opening of each gripper, captured at timestamp.",
+          // High-frequency stream where only the latest snapshot matters;
+          // occasional drops are acceptable.
+          qos_profile: "sensor_data",
+          message_format: {
+            frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+            timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
+            arm_names: { $type: "array", $items: "string", $description: "The implementer's fixed set of arm names (e.g. \"left_arm\"), in its fixed order." },
+            joints_per_arm: { $type: "array", $items: "u32", $description: "Joint count of each arm, index-aligned with arm_names." },
+            joint_positions: { $type: "array", $items: "f64", $description: "Measured joint positions (rad for revolute joints, m for prismatic), each arm's vector concatenated in arm_names order per the slicing rule of this contract." },
+            grasp_points: {
+              $type: "array",
+              $description: "The measured grasp-point pose of each arm, in the robot frame, frame, at timestamp, in arm_names order.",
+              $items: {
+                $type: "object",
+                position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+                orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+              },
             },
+            gripper_names: { $type: "array", $items: "string", $description: "The implementer's fixed set of gripper names (e.g. \"left_gripper\"), in its fixed order." },
+            gripper_openings: { $type: "array", $items: "f64", $description: "Measured opening fraction of each gripper (0 = closed, 1 = fully open), index-aligned with gripper_names." },
           },
-          gripper_names: { $type: "array", $items: "string", $description: "The implementer's fixed set of gripper names (e.g. \"left_gripper\"), in its fixed order." },
-          gripper_openings: { $type: "array", $items: "f64", $description: "Measured opening fraction of each gripper (0 = closed, 1 = fully open), index-aligned with gripper_names." },
         },
-      },
-    ],
+      ],
+    },
     services: [
       {
         name: "get_limb_names",

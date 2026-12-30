@@ -11,32 +11,34 @@
     ],
   },
   interfaces: {
-    topics: [
-      {
-        name: "alerts",
-        description: "The whole set of alerts that one producer holds active, published whenever the set changes and at least every 2000 ms while the producer runs.",
-        // Individually meaningful and low rate: dropping a message leaves the
-        // operator unwarned, or leaves a phantom alert on screen until the
-        // next cadence period.
-        qos_profile: "reliable",
-        // A consumer needs the current set the moment it subscribes, and the
-        // newest message is that set.
-        retention: { latest: 1 },
-        message_format: {
-          timestamp: { $type: "time", $description: "Producer-side time this set was published. A consumer ages a set out against it, so it is the publish time and not the time any condition began." },
-          active: {
-            $type: "array",
-            $description: "Every alert the producer holds active, empty when it holds none. A consumer refuses an entry whose source or kind is empty, whose severity is outside 1..3, or whose (source, kind) another entry in the same message already carries, and renders the rest of the set. A producer that wants its alert shown keeps inside those rules.",
-            $items: {
-              $type: "object",
-              source: { $type: "string", $description: "What the alert is about, in operator language: the component and, for a per-motor alert, the motor (\"left arm j2\")." },
-              kind: { $type: "string", $description: "Category of condition, named by the producer and stable for the life of an alert, so an alert that moves between causes keeps one identity (\"motor_condition\"). Producers choose their own; no consumer parses it." },
-              severity: { $type: "u8", $description: "1 warning, 2 critical, 3 fault (the condition already stopped the component). A listed alert is active, so there is no value for a healthy source: leave it out instead." },
-              message: { $type: "string", $description: "Operator-facing one-liner naming the measurement that drove the condition, as of this message." },
+    topics: {
+      emits: [
+        {
+          name: "alerts",
+          description: "The whole set of alerts that one producer holds active, published whenever the set changes and at least every 2000 ms while the producer runs.",
+          // Individually meaningful and low rate: dropping a message leaves the
+          // operator unwarned, or leaves a phantom alert on screen until the
+          // next cadence period.
+          qos_profile: "reliable",
+          // A consumer needs the current set the moment it subscribes, and the
+          // newest message is that set.
+          retention: { latest: 1 },
+          message_format: {
+            timestamp: { $type: "time", $description: "Producer-side time this set was published. A consumer ages a set out against it, so it is the publish time and not the time any condition began." },
+            active: {
+              $type: "array",
+              $description: "Every alert the producer holds active, empty when it holds none. A consumer refuses an entry whose source or kind is empty, whose severity is outside 1..3, or whose (source, kind) another entry in the same message already carries, and renders the rest of the set. A producer that wants its alert shown keeps inside those rules.",
+              $items: {
+                $type: "object",
+                source: { $type: "string", $description: "What the alert is about, in operator language: the component and, for a per-motor alert, the motor (\"left arm j2\")." },
+                kind: { $type: "string", $description: "Category of condition, named by the producer and stable for the life of an alert, so an alert that moves between causes keeps one identity (\"motor_condition\"). Producers choose their own; no consumer parses it." },
+                severity: { $type: "u8", $description: "1 warning, 2 critical, 3 fault (the condition already stopped the component). A listed alert is active, so there is no value for a healthy source: leave it out instead." },
+                message: { $type: "string", $description: "Operator-facing one-liner naming the measurement that drove the condition, as of this message." },
+              },
             },
           },
         },
-      },
-    ],
+      ],
+    },
   },
 }

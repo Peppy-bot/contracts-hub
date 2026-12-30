@@ -13,71 +13,74 @@
     ],
   },
   interfaces: {
-    topics: [
-      {
-        name: "drive_setpoints",
-        description: "The velocity of the robot frame that the writer wants the base to drive at, a twist given in frame at timestamp.",
-        emitted_by: "consumer",
-        // High-frequency stream where only the latest setpoint matters;
-        // occasional drops are acceptable.
-        qos_profile: "sensor_data",
-        message_format: {
-          frame: { $type: "string", $optional: true, $description: "The frame of the record's values, as transforms names frames; absent, the robot frame." },
-          timestamp: { $type: "time", $optional: true, $description: "The time on the clock of transforms at which the velocity holds. Required for nonzero motion, which expires after 0.5 s. A zero can omit it for the latest placement." },
-          linear_velocity: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m/s)." },
-          angular_velocity: { $type: "array", $items: "f64", $length: 3, $description: "About x, y, z (rad/s)." },
-          motion_epoch: { $type: "u64", $description: "The motion epoch from the base report authorizing this command. Zero authorizes no motion." },
-        },
-      },
-      {
-        name: "drive_states",
-        description: "The velocity that the base executes and where its odometry places the robot frame, as base_state's base_states carries them and when it publishes them, the limits of the base's motion, as base_state's describe_base gives them, and whether the base follows the writer.",
-        // High-frequency stream where only the latest state matters;
-        // occasional drops are acceptable.
-        qos_profile: "sensor_data",
-        message_format: {
-          timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
-          odometry_start_timestamp: { $type: "time", $description: "When the odometry frame was fixed: a new value means the odometry started over at zero." },
-          frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames; the record's twist is in child_frame." },
-          child_frame: { $type: "string", $description: "The frame whose pose in frame the record gives, as transforms names frames." },
-          pose: {
-            $type: "object",
-            $description: "The robot frame's pose in odom, as base_state's base_states carries it.",
-            position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
-            orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+    topics: {
+      emits: [
+        {
+          name: "drive_states",
+          description: "The velocity that the base executes and where its odometry places the robot frame, as base_state's base_states carries them and when it publishes them, the limits of the base's motion, as base_state's describe_base gives them, and whether the base follows the writer.",
+          // High-frequency stream where only the latest state matters;
+          // occasional drops are acceptable.
+          qos_profile: "sensor_data",
+          message_format: {
+            timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
+            odometry_start_timestamp: { $type: "time", $description: "When the odometry frame was fixed: a new value means the odometry started over at zero." },
+            frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames; the record's twist is in child_frame." },
+            child_frame: { $type: "string", $description: "The frame whose pose in frame the record gives, as transforms names frames." },
+            pose: {
+              $type: "object",
+              $description: "The robot frame's pose in odom, as base_state's base_states carries it.",
+              position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+              orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+            },
+            twist: {
+              $type: "object",
+              $description: "The velocity the base executes in the robot frame, as base_state's base_states carries it.",
+              linear_velocity: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m/s)." },
+              angular_velocity: { $type: "array", $items: "f64", $length: 3, $description: "About x, y, z (rad/s)." },
+            },
+            mode: { $type: "string", $enum: ["off", "damped", "posed", "transition", "upright", "standing", "moving", "fallen"], $description: "What the base can do at timestamp, as base_state's base_states carries it." },
+            parts_within_footprint: { $type: "bool", $description: "Whether every limb stands within the footprint at timestamp, as base_state's base_states carries it." },
+            linear_limits: {
+              $type: "object",
+              $description: "The limits of the base's linear velocity in the robot frame, each an x, y pair, as base_state's describe_base gives them.",
+              min_velocity: { $type: "array", $items: "f64", $length: 2, $description: "The most negative velocity the base executes along x and along y (m/s), each 0 or below: backward and rightward." },
+              max_velocity: { $type: "array", $items: "f64", $length: 2, $description: "The most positive velocity the base executes along x and along y (m/s), each 0 or above: forward and leftward." },
+              max_acceleration: { $type: "array", $items: "f64", $length: 2, $description: "Along x and along y, the fastest the magnitude of the velocity may grow (m/s^2)." },
+              max_deceleration: { $type: "array", $items: "f64", $length: 2, $description: "Along x and along y, the fastest the magnitude of the velocity may fall (m/s^2)." },
+              deadband: { $type: "array", $items: "f64", $length: 2, $description: "Along x and along y, the deadband of the axis (m/s)." },
+              rest_velocity: { $type: "array", $items: "f64", $length: 2, $description: "Along x and along y, the largest magnitude of the twist's linear_velocity at which the base counts as at rest (m/s)." },
+            },
+            angular_limits: {
+              $type: "object",
+              $description: "The limits of the base's turn rate in the robot frame, counterclockwise seen from above, as base_state's describe_base gives them.",
+              min_rate: { $type: "f64", $description: "The most negative turn rate the base executes (rad/s), 0 or below: clockwise." },
+              max_rate: { $type: "f64", $description: "The most positive turn rate the base executes (rad/s), 0 or above: counterclockwise." },
+              max_acceleration: { $type: "f64", $description: "The fastest the magnitude of the turn rate may grow (rad/s^2)." },
+              max_deceleration: { $type: "f64", $description: "The fastest the magnitude of the turn rate may fall (rad/s^2)." },
+              deadband: { $type: "f64", $description: "The deadband of the turn rate (rad/s)." },
+              rest_rate: { $type: "f64", $description: "The largest magnitude of the z of the twist's angular_velocity at which the base counts as at rest (rad/s)." },
+            },
+            follow_state: { $type: "string", $enum: ["following", "fleet_hold", "base_mode", "base_silence", "robot_stop", "follower_goal"], $description: "Whether the base follows the writer, the first of these that holds: fleet_hold while the stack is halted, or the base's node has no fleet listing: `peppy stack list` tells which; base_mode while the mode holds the base; base_silence while a silence holds the base; robot_stop while a robot stop holds the base; follower_goal while a goal of the implementer's node holds the base; following otherwise, when the base follows the writer or would follow the next setpoint of a writer." },
+            motion_epoch: { $type: "u64", $description: "The base's motion epoch. A fleet hold, wheel reset or clock rewind invalidates the previous value. Zero authorizes no motion." },
           },
-          twist: {
-            $type: "object",
-            $description: "The velocity the base executes in the robot frame, as base_state's base_states carries it.",
+        },
+      ],
+      consumes: [
+        {
+          name: "drive_setpoints",
+          description: "The velocity of the robot frame that the writer wants the base to drive at, a twist given in frame at timestamp.",
+          // High-frequency stream where only the latest setpoint matters;
+          // occasional drops are acceptable.
+          qos_profile: "sensor_data",
+          message_format: {
+            frame: { $type: "string", $optional: true, $description: "The frame of the record's values, as transforms names frames; absent, the robot frame." },
+            timestamp: { $type: "time", $optional: true, $description: "The time on the clock of transforms at which the velocity holds. Required for nonzero motion, which expires after 0.5 s. A zero can omit it for the latest placement." },
             linear_velocity: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m/s)." },
             angular_velocity: { $type: "array", $items: "f64", $length: 3, $description: "About x, y, z (rad/s)." },
+            motion_epoch: { $type: "u64", $description: "The motion epoch from the base report authorizing this command. Zero authorizes no motion." },
           },
-          mode: { $type: "string", $enum: ["off", "damped", "posed", "transition", "upright", "standing", "moving", "fallen"], $description: "What the base can do at timestamp, as base_state's base_states carries it." },
-          parts_within_footprint: { $type: "bool", $description: "Whether every limb stands within the footprint at timestamp, as base_state's base_states carries it." },
-          linear_limits: {
-            $type: "object",
-            $description: "The limits of the base's linear velocity in the robot frame, each an x, y pair, as base_state's describe_base gives them.",
-            min_velocity: { $type: "array", $items: "f64", $length: 2, $description: "The most negative velocity the base executes along x and along y (m/s), each 0 or below: backward and rightward." },
-            max_velocity: { $type: "array", $items: "f64", $length: 2, $description: "The most positive velocity the base executes along x and along y (m/s), each 0 or above: forward and leftward." },
-            max_acceleration: { $type: "array", $items: "f64", $length: 2, $description: "Along x and along y, the fastest the magnitude of the velocity may grow (m/s^2)." },
-            max_deceleration: { $type: "array", $items: "f64", $length: 2, $description: "Along x and along y, the fastest the magnitude of the velocity may fall (m/s^2)." },
-            deadband: { $type: "array", $items: "f64", $length: 2, $description: "Along x and along y, the deadband of the axis (m/s)." },
-            rest_velocity: { $type: "array", $items: "f64", $length: 2, $description: "Along x and along y, the largest magnitude of the twist's linear_velocity at which the base counts as at rest (m/s)." },
-          },
-          angular_limits: {
-            $type: "object",
-            $description: "The limits of the base's turn rate in the robot frame, counterclockwise seen from above, as base_state's describe_base gives them.",
-            min_rate: { $type: "f64", $description: "The most negative turn rate the base executes (rad/s), 0 or below: clockwise." },
-            max_rate: { $type: "f64", $description: "The most positive turn rate the base executes (rad/s), 0 or above: counterclockwise." },
-            max_acceleration: { $type: "f64", $description: "The fastest the magnitude of the turn rate may grow (rad/s^2)." },
-            max_deceleration: { $type: "f64", $description: "The fastest the magnitude of the turn rate may fall (rad/s^2)." },
-            deadband: { $type: "f64", $description: "The deadband of the turn rate (rad/s)." },
-            rest_rate: { $type: "f64", $description: "The largest magnitude of the z of the twist's angular_velocity at which the base counts as at rest (rad/s)." },
-          },
-          follow_state: { $type: "string", $enum: ["following", "fleet_hold", "base_mode", "base_silence", "robot_stop", "follower_goal"], $description: "Whether the base follows the writer, the first of these that holds: fleet_hold while the stack is halted, or the base's node has no fleet listing: `peppy stack list` tells which; base_mode while the mode holds the base; base_silence while a silence holds the base; robot_stop while a robot stop holds the base; follower_goal while a goal of the implementer's node holds the base; following otherwise, when the base follows the writer or would follow the next setpoint of a writer." },
-          motion_epoch: { $type: "u64", $description: "The base's motion epoch. A fleet hold, wheel reset or clock rewind invalidates the previous value. Zero authorizes no motion." },
         },
-      },
-    ],
+      ],
+    },
   },
 }

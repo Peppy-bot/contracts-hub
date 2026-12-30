@@ -10,30 +10,32 @@
     ],
   },
   interfaces: {
-    topics: [
-      {
-        name: "scan_stream",
-        description: "Each scan that the lidar measures, one per sweep, as lidar_2d's scan_stream carries it.",
-        // High-frequency stream where only the latest scan matters;
-        // occasional drops are acceptable.
-        qos_profile: "sensor_data",
-        message_format: {
-          header: {
-            $type: "object",
-            $description: "The scan's frame, the sensor frame, the time of its ray 0 and the capture counter of the scan.",
-            frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames; a sensor's values are in frame through the sensor's own geometry." },
-            timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
-            capture_index: { $type: "u32", $description: "The capture counter of the scan." },
+    topics: {
+      emits: [
+        {
+          name: "scan_stream",
+          description: "Each scan that the lidar measures, one per sweep, as lidar_2d's scan_stream carries it.",
+          // High-frequency stream where only the latest scan matters;
+          // occasional drops are acceptable.
+          qos_profile: "sensor_data",
+          message_format: {
+            header: {
+              $type: "object",
+              $description: "The scan's frame, the sensor frame, the time of its ray 0 and the capture counter of the scan.",
+              frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames; a sensor's values are in frame through the sensor's own geometry." },
+              timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
+              capture_index: { $type: "u32", $description: "The capture counter of the scan." },
+            },
+            min_angle_rad: { $type: "f32", $description: "The angle of the first ray (rad)." },
+            angle_increment_rad: { $type: "f32", $description: "The angle between one ray and the next (rad), above 0." },
+            time_increment_s: { $type: "f32", $description: "The time from one ray to the next (s): below 0 for a lidar that sweeps clockwise, and 0 for one that measures every ray at once." },
+            min_range_m: { $type: "f32", $description: "The nearest range the lidar measures (m), 0 or above." },
+            max_range_m: { $type: "f32", $description: "The farthest range the lidar measures (m), above min_range_m and below 10000." },
+            ranges: { $type: "array", $items: "f32", $description: "The range of each ray (m), in ray order; 0 and 10000 are the two marks of lidar_2d's description." },
+            intensities: { $type: "array", $items: "f32", $description: "The intensity of each ray, in the simulation's own unit and in ray order; empty for a lidar that measures none." },
           },
-          min_angle_rad: { $type: "f32", $description: "The angle of the first ray (rad)." },
-          angle_increment_rad: { $type: "f32", $description: "The angle between one ray and the next (rad), above 0." },
-          time_increment_s: { $type: "f32", $description: "The time from one ray to the next (s): below 0 for a lidar that sweeps clockwise, and 0 for one that measures every ray at once." },
-          min_range_m: { $type: "f32", $description: "The nearest range the lidar measures (m), 0 or above." },
-          max_range_m: { $type: "f32", $description: "The farthest range the lidar measures (m), above min_range_m and below 10000." },
-          ranges: { $type: "array", $items: "f32", $description: "The range of each ray (m), in ray order; 0 and 10000 are the two marks of lidar_2d's description." },
-          intensities: { $type: "array", $items: "f32", $description: "The intensity of each ray, in the simulation's own unit and in ray order; empty for a lidar that measures none." },
         },
-      },
-    ],
+      ],
+    },
   },
 }

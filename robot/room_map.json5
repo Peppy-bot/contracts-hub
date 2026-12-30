@@ -20,98 +20,100 @@
     extrapolation: "No two base_states of the odometry of set_initial_pose's scan enclose the target's timestamp: the implementer holds no measurement of that odometry at or before it, or none at or after it",
   },
   interfaces: {
-    topics: [
-      {
-        name: "map_poses",
-        description: "Where the robot frame stands in the loaded map, as AMCL's amcl_pose gives it: frame is map, and timestamp is the time of the scan the estimate is carried to. One per scan the implementer takes while it has an estimate, none otherwise: the estimate carried by base_state's odometry to that scan, its standard deviations those of the newest update of the localization. The localization updates as the base moves and its sensors see, so updates can pause while the base stands still, and the pose then holds.",
-        // Stream where only the latest pose matters; occasional drops are acceptable.
-        qos_profile: "sensor_data",
-        message_format: {
-          frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
-          timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
-          map_name: { $type: "string", $description: "The name of the loaded map." },
-          position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
-          orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
-          position_std_m: { $type: "f64", $description: "Standard deviation of the position estimate along its least certain direction (m)." },
-          orientation_std_rad: { $type: "f64", $description: "Standard deviation of the heading estimate, the turn about +z (rad)." },
-          localized: { $type: "bool", $description: "True while the base is localized in the loaded map; position and orientation are then the pose that base_navigation's map-frame navigations use." },
-          map_load_timestamp: { $type: "time", $description: "The map_load_timestamp of map_grids for this load of the map." },
-          odometry_start_timestamp: { $type: "time", $description: "The odometry_start_timestamp of the base_states that enclose this scan." },
-          map_from_odometry: {
-            $type: "object",
-            $description: "The map to odom transform published on transforms for this estimate at timestamp. It places points of this odometry in this load of the map.",
-            frame: { $type: "string", $description: "The parent frame, map." },
-            child_frame: { $type: "string", $description: "The child frame, odom." },
+    topics: {
+      emits: [
+        {
+          name: "map_poses",
+          description: "Where the robot frame stands in the loaded map, as AMCL's amcl_pose gives it: frame is map, and timestamp is the time of the scan the estimate is carried to. One per scan the implementer takes while it has an estimate, none otherwise: the estimate carried by base_state's odometry to that scan, its standard deviations those of the newest update of the localization. The localization updates as the base moves and its sensors see, so updates can pause while the base stands still, and the pose then holds.",
+          // Stream where only the latest pose matters; occasional drops are acceptable.
+          qos_profile: "sensor_data",
+          message_format: {
+            frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+            timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
+            map_name: { $type: "string", $description: "The name of the loaded map." },
             position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
             orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+            position_std_m: { $type: "f64", $description: "Standard deviation of the position estimate along its least certain direction (m)." },
+            orientation_std_rad: { $type: "f64", $description: "Standard deviation of the heading estimate, the turn about +z (rad)." },
+            localized: { $type: "bool", $description: "True while the base is localized in the loaded map; position and orientation are then the pose that base_navigation's map-frame navigations use." },
+            map_load_timestamp: { $type: "time", $description: "The map_load_timestamp of map_grids for this load of the map." },
+            odometry_start_timestamp: { $type: "time", $description: "The odometry_start_timestamp of the base_states that enclose this scan." },
+            map_from_odometry: {
+              $type: "object",
+              $description: "The map to odom transform published on transforms for this estimate at timestamp. It places points of this odometry in this load of the map.",
+              frame: { $type: "string", $description: "The parent frame, map." },
+              child_frame: { $type: "string", $description: "The child frame, odom." },
+              position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+              orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+            },
           },
         },
-      },
-      {
-        name: "map_grids",
-        description: "The loaded map's occupancy grid, captured at timestamp: frame is map, as the header of nav_msgs/OccupancyGrid names it, and timestamp is when the implementer built the grid. One is published at once when a map is loaded or mapping starts, as Nav2's map server publishes a map at once when it loads one, and one after each change of the grid while mapping runs, at most one per the implementer's grid period; one at once after an add_zones, a remove_zones or a clear_zones changes the loaded map's zones, with the grid, the timestamp and the map_load_timestamp of the one before; none while no map is loaded. The grid of a new map before its mapping reads its first scan has no extent and no cell. A cell is free, occupied or unknown as the map's saved grid holds it. base_navigation's map-frame navigations plan on the newest grid and its zones.",
-        // A consumer needs the newest grid the moment it subscribes, and each
-        // grid replaces the one before it.
-        qos_profile: "reliable",
-        retention: { latest: 1 },
-        message_format: {
-          frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
-          timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
-          map_name: { $type: "string", $description: "The name of the loaded map." },
-          map_load_timestamp: { $type: "time", $description: "When the map was loaded, as nav_msgs/MapMetaData's map_load_time gives it: at the load_map that loaded it, a load of the map already loaded among them, or at the start_mapping of the map being built. load_map and start_mapping each give it a new value; finish_mapping keeps the value of the mapping it finishes. It is on the wall clock of the machine that runs the implementer. Nav2's map server stamps map_load_time on its node's clock." },
-          cell_size_m: { $type: "f64", $description: "The side of a cell (m), as get_map_state gives it." },
-          extent: { $type: "array", $items: "f64", $length: 4, $optional: true, $description: "[x_min, x_max, y_min, y_max] of the grid in the map frame (m), as get_map_state gives it; absent, with columns and rows 0 and no cell, while a new map's mapping has read no scan." },
-          columns: { $type: "u32", $description: "The number of cells along x." },
-          rows: { $type: "u32", $description: "The number of cells along y." },
-          cells: { $type: "array", $items: "u8", $description: "columns times rows cells, row by row from y_min, each row from x_min: 0 free, 100 occupied and 255 unknown, the values of Nav2's map server for a trinary map with its unknown -1 as 255." },
-          keepout_zones: {
-            $type: "array",
-            $description: "The loaded map's keepout zones in their order, as get_zones gives them; none while mapping runs.",
-            $items: {
-              $type: "object",
-              name: { $type: "string", $description: "The zone's name, which follows the rule of a map name." },
-              polygon: {
+        {
+          name: "map_grids",
+          description: "The loaded map's occupancy grid, captured at timestamp: frame is map, as the header of nav_msgs/OccupancyGrid names it, and timestamp is when the implementer built the grid. One is published at once when a map is loaded or mapping starts, as Nav2's map server publishes a map at once when it loads one, and one after each change of the grid while mapping runs, at most one per the implementer's grid period; one at once after an add_zones, a remove_zones or a clear_zones changes the loaded map's zones, with the grid, the timestamp and the map_load_timestamp of the one before; none while no map is loaded. The grid of a new map before its mapping reads its first scan has no extent and no cell. A cell is free, occupied or unknown as the map's saved grid holds it. base_navigation's map-frame navigations plan on the newest grid and its zones.",
+          // A consumer needs the newest grid the moment it subscribes, and each
+          // grid replaces the one before it.
+          qos_profile: "reliable",
+          retention: { latest: 1 },
+          message_format: {
+            frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+            timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
+            map_name: { $type: "string", $description: "The name of the loaded map." },
+            map_load_timestamp: { $type: "time", $description: "When the map was loaded, as nav_msgs/MapMetaData's map_load_time gives it: at the load_map that loaded it, a load of the map already loaded among them, or at the start_mapping of the map being built. load_map and start_mapping each give it a new value; finish_mapping keeps the value of the mapping it finishes. It is on the wall clock of the machine that runs the implementer. Nav2's map server stamps map_load_time on its node's clock." },
+            cell_size_m: { $type: "f64", $description: "The side of a cell (m), as get_map_state gives it." },
+            extent: { $type: "array", $items: "f64", $length: 4, $optional: true, $description: "[x_min, x_max, y_min, y_max] of the grid in the map frame (m), as get_map_state gives it; absent, with columns and rows 0 and no cell, while a new map's mapping has read no scan." },
+            columns: { $type: "u32", $description: "The number of cells along x." },
+            rows: { $type: "u32", $description: "The number of cells along y." },
+            cells: { $type: "array", $items: "u8", $description: "columns times rows cells, row by row from y_min, each row from x_min: 0 free, 100 occupied and 255 unknown, the values of Nav2's map server for a trinary map with its unknown -1 as 255." },
+            keepout_zones: {
+              $type: "array",
+              $description: "The loaded map's keepout zones in their order, as get_zones gives them; none while mapping runs.",
+              $items: {
                 $type: "object",
-                $description: "The zone's outline in the map frame of its map, which holds at every time: frame is map and the timestamp is left out; a timestamp that add_zones takes changes nothing.",
-                frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
-                timestamp: { $type: "time", $optional: true, $description: "The time on the clock of transforms at which the values hold. A command leaves it out for the latest time; a report leaves it out for values that hold at every time." },
-                points: {
-                  $type: "array",
-                  $description: "The corners of the outline, each a point inside the map with a z of 0: 3 or more, in their order; an edge joins the last point to the first, as the vector object server closes a polygon.",
-                  $items: {
-                    $type: "object",
-                    position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+                name: { $type: "string", $description: "The zone's name, which follows the rule of a map name." },
+                polygon: {
+                  $type: "object",
+                  $description: "The zone's outline in the map frame of its map, which holds at every time: frame is map and the timestamp is left out; a timestamp that add_zones takes changes nothing.",
+                  frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+                  timestamp: { $type: "time", $optional: true, $description: "The time on the clock of transforms at which the values hold. A command leaves it out for the latest time; a report leaves it out for values that hold at every time." },
+                  points: {
+                    $type: "array",
+                    $description: "The corners of the outline, each a point inside the map with a z of 0: 3 or more, in their order; an edge joins the last point to the first, as the vector object server closes a polygon.",
+                    $items: {
+                      $type: "object",
+                      position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+                    },
                   },
                 },
               },
             },
-          },
-          speed_zones: {
-            $type: "array",
-            $description: "The loaded map's speed zones in their order, as get_zones gives them; none while mapping runs.",
-            $items: {
-              $type: "object",
-              name: { $type: "string", $description: "The zone's name, which follows the rule of a map name." },
-              polygon: {
+            speed_zones: {
+              $type: "array",
+              $description: "The loaded map's speed zones in their order, as get_zones gives them; none while mapping runs.",
+              $items: {
                 $type: "object",
-                $description: "The zone's outline in the map frame of its map, which holds at every time: frame is map and the timestamp is left out; a timestamp that add_zones takes changes nothing.",
-                frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
-                timestamp: { $type: "time", $optional: true, $description: "The time on the clock of transforms at which the values hold. A command leaves it out for the latest time; a report leaves it out for values that hold at every time." },
-                points: {
-                  $type: "array",
-                  $description: "The corners of the outline, each a point inside the map with a z of 0: 3 or more, in their order; an edge joins the last point to the first, as the vector object server closes a polygon.",
-                  $items: {
-                    $type: "object",
-                    position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+                name: { $type: "string", $description: "The zone's name, which follows the rule of a map name." },
+                polygon: {
+                  $type: "object",
+                  $description: "The zone's outline in the map frame of its map, which holds at every time: frame is map and the timestamp is left out; a timestamp that add_zones takes changes nothing.",
+                  frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+                  timestamp: { $type: "time", $optional: true, $description: "The time on the clock of transforms at which the values hold. A command leaves it out for the latest time; a report leaves it out for values that hold at every time." },
+                  points: {
+                    $type: "array",
+                    $description: "The corners of the outline, each a point inside the map with a z of 0: 3 or more, in their order; an edge joins the last point to the first, as the vector object server closes a polygon.",
+                    $items: {
+                      $type: "object",
+                      position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+                    },
                   },
                 },
+                max_speed_m_s: { $type: "f64", $description: "The fastest the base may move in the zone (m/s), as the norm of its linear_velocity, above 0." },
               },
-              max_speed_m_s: { $type: "f64", $description: "The fastest the base may move in the zone (m/s), as the norm of its linear_velocity, above 0." },
             },
           },
         },
-      },
-    ],
+      ],
+    },
     services: [
       {
         name: "get_map_state",
