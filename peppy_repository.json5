@@ -46,6 +46,11 @@
         path: "robot/component_ready.json5"
       }
     },
+    deliberation: {
+      v1: {
+        path: "example_robot/deliberation.json5"
+      }
+    },
     drive_link: {
       v1: {
         path: "robot/drive_link.json5"

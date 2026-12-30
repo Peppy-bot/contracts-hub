@@ -1,0 +1,57 @@
+{
+  peppy_schema: "contract/v1",
+  manifest: {
+    name: "deliberation",
+    tag: "v1",
+    description: [
+      "Split-compute manipulation: the conversation between a fast reactive policy, the executor, that runs against real hardware, and a slow deliberative planner that can run on another machine. The executor is the implementer: it gives its situation to every consumer. The planner is the writer: it sends subgoals back, and neither direction blocks on the other. One instance at a time is the writer, by the write access that Peppy gives for each executor.",
+      "The executor runs with no planner, on its own local behavior. A subgoal is in force from the moment the executor adopts it until the executor's own staleness bound ends, a newer subgoal takes its place, or the turn of its writer ends: the turn runs from the moment the planner gets the write access until it gives it back, stops or loses it. The executor then goes back to its local behavior. The staleness bound covers a planner that is out of reach, whose turn goes on because nobody can tell whether it still runs.",
+    ],
+  },
+  interfaces: {
+    topics: [
+      {
+        name: "situation",
+        description: "What the executor is facing, at its own rate, with a planner or without one: its joint positions, the subgoal that it servos on, and whether it asks the planner for a subgoal.",
+        // A stream sampled at the executor's own rate. A planner that misses
+        // one sample wants the next one, not a replay of the last.
+        qos_profile: "sensor_data",
+        message_format: {
+          timestamp: "time",
+          joint_positions: { $type: "array", $items: "f64", $length: 3 },
+          active_subgoal_id: {
+            $type: "u32",
+            $description: "The subgoal the executor is currently servoing on, echoed back from `subgoal.subgoal_id`, or 0 when nothing is authoritative. Adoption is reported by the side that adopts rather than inferred by the side that sent: delivery is not adoption, and an adopted subgoal can lapse on the executor's own staleness bound without the planner sending anything. This field is also what lets a reader tell a newly adopted subgoal from a redelivery of the previous one.",
+          },
+          escalated: {
+            $type: "bool",
+            $description: "Set when the executor could not resolve what it is facing inside its own horizon and is asking the planner for a subgoal. The stream runs either way, so the planner always has recent state to plan against.",
+          },
+        },
+      },
+      {
+        name: "subgoal",
+        description: "A subgoal for the executor: the position to go to, and how far ahead the planner planned it. A target with no frame lies in the executor's robot frame. The executor places target by its tree at target's own timestamp, or by the latest transforms when target gives none, as transforms defines a lookup. A subgoal whose target the executor cannot place counts as no subgoal: the executor drops it, and active_subgoal_id of its situation goes on naming the subgoal it servos on. Each subgoal has its own subgoal_id; 0 is not a subgoal_id, because the executor reports 0 when no subgoal is authoritative.",
+        emitted_by: "consumer",
+        // Low rate and individually meaningful: dropping one costs the executor
+        // a whole planning cycle, so this direction is reliable.
+        qos_profile: "reliable",
+        message_format: {
+          timestamp: "time",
+          subgoal_id: "u32",
+          target: {
+            $type: "object",
+            $description: "The position to go to, in frame at timestamp, which the executor places as the topic's description says.",
+            frame: { $type: "string", $optional: true, $description: "The frame of the record's values, as transforms names frames; absent, the robot frame." },
+            timestamp: { $type: "time", $optional: true, $description: "The time on the clock of transforms at which the values hold. A command leaves it out for the latest time; a report leaves it out for values that hold at every time." },
+            position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+          },
+          horizon_s: {
+            $type: "f64",
+            $description: "How far ahead the planner planned. The executor weighs this against its own staleness bound when deciding how long to keep trusting the subgoal after the uplink goes quiet.",
+          },
+        },
+      },
+    ],
+  },
+}
