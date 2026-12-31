@@ -6,7 +6,7 @@
     description: [
       "One robot in a shared simulation. A robot joins the scene by attaching, naming the copy it runs as, the model it is and where it stands, and giving its description (robot_identity defines it), and it stays for as long as its attach goal runs.",
       "The goal never completes. A cancel by the caller takes the robot out and ends the goal cancelled. When the engine takes the robot out itself, it fails the goal with `resource_unavailable`, and the message says why.",
-      "While a robot stands, the engine offers one endpoint per part. Each gripper uses gripper_link. Each arm, the driven wheels of a mobile base together, and each other jointed part of the description, such as a lift, use joint_link. The wheels of a differential base share one endpoint in left, right order. The driver writes setpoints on the part's endpoint and consumers read its measured state there.",
+      "While a robot stands, the engine offers one gripper_link endpoint per gripper and one joint_link endpoint per arm. A mobile base has one joint_link endpoint for all its driven wheels, in left, right order for a differential base. A lift defined by an SRDF lift group has its own joint_link endpoint. Other joints have no separate endpoint. The driver writes setpoints on the part's endpoint and consumers read its measured state there.",
       "An engine offers the parts of every robot in one slot per kind of part it drives, such as arms, grippers, bases and lifts. Each endpoint is named after the robot and the part, alpha.left_arm, and after the part alone, left_arm, for a robot launched outside a copy. The part is the name the robot answers to in limb_motion and limb_state (left_arm, arm, gripper), which is the name of an arm or gripper group of its description, and in base_state (base). A lift uses its SRDF group name. For example, the lift group of copy alpha has the endpoint alpha.lift in lifts.",
       "A robot stands and streams the measured state of every part with a writer or without one, and a writer that comes, goes or hands over never takes it out of the scene. When the turn of a writer ends, arms and grippers hold and the base comes to rest. A lift holds its last applied position and discards pending setpoints. A new writer can take the next turn.",
       "The cameras and the lidars of a robot are endpoints that the engine offers while the robot stands, over sim_rgb_camera_link, sim_rgbd_camera_link and sim_lidar_2d_link. Each is named after the robot and the sensor, alpha.wrist_left, and after the sensor alone, wrist_left, for a robot launched outside a copy.",
@@ -21,7 +21,7 @@
     services: [
       {
         name: "is_ready",
-        description: "Tell whether the asking instance's robot is ready to be driven: it stands in the scene, and the engine offers an endpoint for each part of its description, including any lift and mobile base, so a writer can link to each part and its measured state streams. No writer is needed. False for an instance that stands no robot here.",
+        description: "Returns true when the asking instance's robot stands in the scene and the engine offers an endpoint for each arm and gripper, for the mobile base if present and for the lift if the SRDF defines one. Each endpoint streams its measured state before a writer joins. Returns false if the instance has no robot in the scene.",
         response_message_format: {
           ready: "bool",
         },
