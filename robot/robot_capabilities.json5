@@ -89,7 +89,7 @@
               },
               mounted_on: {
                 $type: "string",
-                $description: "Carrying arm name, or \"\" for a sensor mounted on the base.",
+                $description: "The arm or lift that carries the sensor, by name, or \"\" for a sensor fixed to the base. This matches carried_by for the same sensor in sensor_mounts.",
               },
             },
           },
