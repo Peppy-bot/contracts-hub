@@ -1,0 +1,43 @@
+{
+  peppy_schema: "contract/v1",
+  manifest: {
+    name: "lift_motion",
+    tag: "v1",
+    description: [
+      "A planned move of the robot's lift to a joint position. The implementer uses the limits of lift_state's describe_lift. The duration and settle timeout run on the clock of transforms, the simulation clock in a simulation.",
+      "One lift goal runs at a time. On a robot with a mobile base, move_lift requires the base to rest as base_state defines rest and holds it as drive_link defines a goal's hold. The implementer refuses a goal with `leader_streaming` while the writer of drive_link streams and with `precondition_failed` while the base moves or a goal holds it.",
+      "On a robot with arms, the arms must settle at home and the grippers must stand within the base's footprint before the lift moves. The grippers keep their grip. A conflicting writer stream gives `leader_streaming`. Another lift, limb or posture goal, or an unmet posture requirement, gives `precondition_failed`.",
+      "move_lift has the mark `moves_robot`. Each MCP server, `peppy node call` and each lease holder asks the daemon (`robot_leases.check_move`) before calling it. The implementer refuses the goal with `halted` while the stack is halted and with `resource_unavailable` while it has no fleet listing, as robot_stop states.",
+      "A nonfinite value, a duration or timeout outside 0 to 60 s, or a tolerance at or below zero gives `rejected`. A target up to 0.001 m outside the joint limits runs at the nearer limit. A target farther out gives `rejected` with the target and limits. A move that needs more than 60 s at the joint's speed limit gives `rejected` before the lift moves.",
+      "The implementer checks each required measurement independently. Missing or stale measurements give `resource_unavailable`. A reset or backward clock step ends the move with `resource_unavailable` and clears the last command. A cancel by the caller or a stop or fleet hold of robot_stop ends the goal cancelled with the reason. On success the lift holds the target. When interrupted in motion it holds its measured position or, if sensing is silent, its last command. A refused goal leaves the command unchanged.",
+    ],
+  },
+  failure_kinds: {
+    halted: "The stack is halted",
+    leader_streaming: "A writer streams to the base or a limb that must stay still",
+  },
+  interfaces: {
+    actions: [
+      {
+        name: "move_lift",
+        description: "Move the lift to a joint position. At or after the planned end, the move completes when the measured position is within settle_tolerance_m of the target. It fails with `timeout` if the lift has not settled by settle_timeout_s after the planned end. A completed or cancelled move returns the measured joint position and elapsed time.",
+        goal_service: {
+          request_message_format: {
+            joint_position: { $type: "f64", $description: "Target position (m), between describe_lift's lower_limit and upper_limit." },
+            duration_s: { $type: "f64", $description: "Requested travel time (s), 0 to 60. A shorter request, including 0, runs at the fastest speed the joint allows." },
+            settle_tolerance_m: { $type: "f64", $description: "Maximum distance from the target at completion (m), above 0." },
+            settle_timeout_s: { $type: "f64", $description: "Time allowed to settle after the planned end (s), 0 to 60. With 0 the lift must already be within tolerance then." },
+          },
+        },
+        result_service: {
+          response_message_format: {
+            final_joint_position: { $type: "f64", $description: "The measured position of the lift's joint (m) when the action ended." },
+            action_time: { $type: "f64", $description: "Wall-clock duration of the action (s)." },
+          },
+        },
+        failure_kinds: ["halted", "leader_streaming"],
+        marks: ["moves_robot"],
+      },
+    ],
+  },
+}

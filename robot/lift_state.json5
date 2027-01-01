@@ -1,0 +1,52 @@
+{
+  peppy_schema: "contract/v1",
+  manifest: {
+    name: "lift_state",
+    tag: "v1",
+    description: [
+      "The measured position and velocity of the robot's lift, and its joint, limits and named states. The lift carries parts of the robot on one vertical prismatic joint. Any consumer can read its state without the right to move it.",
+      "The robot's backbone reports each measurement on the clock of transforms, the simulation clock in a simulation. The lift joint's transform at that timestamp places the carriage at the measured joint_position.",
+      "The implementer discards duplicate and older measurements. A reset or backward clock step clears the measurement history. Sensing is silent before the first measurement and when more than 0.5 s have passed since capture or receipt of the latest measurement. The implementer publishes no lift_states while sensing is silent.",
+    ],
+  },
+  interfaces: {
+    topics: {
+      emits: [
+        {
+          name: "lift_states",
+          description: "The lift's joint position and velocity at the time of the measurement.",
+          qos_profile: "sensor_data",
+          message_format: {
+            timestamp: { $type: "time", $description: "The measurement time on the clock of transforms." },
+            joint_position: { $type: "f64", $description: "The position of the lift's joint (m), as the robot's URDF gives it." },
+            joint_velocity: { $type: "f64", $description: "The velocity of the lift's joint (m/s), positive along the joint's axis." },
+          },
+        },
+      ],
+    },
+    services: [
+      {
+        name: "describe_lift",
+        description: "Give the lift's joint, limits, named states and step length from the robot's model. The answer holds until the backbone restarts.",
+        response_message_format: {
+          lift_name: { $type: "string", $description: "The lift's group name in the robot's SRDF and the name robot_stop's stop reports for the lift." },
+          joint_name: { $type: "string", $description: "The name of the lift's joint in the robot's URDF." },
+          lower_limit: { $type: "f64", $description: "The lowest position of the lift's joint (m)." },
+          upper_limit: { $type: "f64", $description: "The highest position of the lift's joint (m)." },
+          max_velocity: { $type: "f64", $description: "The joint's maximum speed (m/s)." },
+          max_effort: { $type: "f64", $description: "The joint's maximum force (N)." },
+          named_states: {
+            $type: "array",
+            $description: "The named states of the lift's SRDF group, at least two distinct positions within the limits, from lowest to highest.",
+            $items: {
+              $type: "object",
+              name: { $type: "string", $description: "The state's name in the robot's SRDF." },
+              joint_position: { $type: "f64", $description: "The position of the lift's joint in this state (m)." },
+            },
+          },
+          step_length: { $type: "f64", $description: "The smallest distance between adjacent named states (m)." },
+        },
+      },
+    ],
+  },
+}
