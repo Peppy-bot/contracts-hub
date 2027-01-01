@@ -12,20 +12,22 @@
     ],
   },
   interfaces: {
-    topics: [
-      {
-        name: "stops",
-        description: "Each robot stop that the implementer takes, announced as it takes the stop request and before it carries it out: also a stop that ends no goal, and one whose reply is an error with `attempt_failed`. A node that runs a sequence of moves for a goal of its own follows it to see a robot stop that comes while none of its moves is in flight, and tells its own stops from those of others by the instance that sent them. The fleet hold announces nothing here.",
-        // Each announcement is an event that a follower acts on: none may
-        // be dropped.
-        qos_profile: "reliable",
-        message_format: {
-          reason: { $type: "string", $description: "The reason of the stop request; empty when the request gave none." },
-          sender_core_node: { $type: "string", $description: "The core node of the instance that sent the stop request, as the framework gives it with the request." },
-          sender_instance: { $type: "string", $description: "The id of the instance that sent the stop request, as the framework gives it with the request." },
+    topics: {
+      emits: [
+        {
+          name: "stops",
+          description: "Each robot stop that the implementer takes, announced as it takes the stop request and before it carries it out: also a stop that ends no goal, and one whose reply is an error with `attempt_failed`. A node that runs a sequence of moves for a goal of its own follows it to see a robot stop that comes while none of its moves is in flight, and tells its own stops from those of others by the instance that sent them. The fleet hold announces nothing here.",
+          // Each announcement is an event that a follower acts on: none may
+          // be dropped.
+          qos_profile: "reliable",
+          message_format: {
+            reason: { $type: "string", $description: "The reason of the stop request; empty when the request gave none." },
+            sender_core_node: { $type: "string", $description: "The core node of the instance that sent the stop request, as the framework gives it with the request." },
+            sender_instance: { $type: "string", $description: "The id of the instance that sent the stop request, as the framework gives it with the request." },
+          },
         },
-      },
-    ],
+      ],
+    },
     services: [
       {
         name: "stop",

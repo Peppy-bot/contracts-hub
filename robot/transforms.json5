@@ -17,50 +17,52 @@
     ],
   },
   interfaces: {
-    topics: [
-      {
-        name: "transforms",
-        description: "Moving transforms that one publisher measured at timestamp: some or all of the moving transforms it owns, as the description of this contract assigns them. A publisher publishes one at each of its measurements.",
-        // High-frequency stream; a lookup interpolates across a dropped message,
-        // and every message carries the starts of its transforms.
-        qos_profile: "sensor_data",
-        message_format: {
-          timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
-          transforms: {
-            $type: "array",
-            $description: "The transforms of this message, at its timestamp: each places its child frame in its parent frame, frame, and names a child frame no other transform of the message names.",
-            $items: {
-              $type: "object",
-              frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
-              child_frame: { $type: "string", $description: "The frame whose pose in frame the record gives, as transforms names frames." },
-              position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
-              orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+    topics: {
+      emits: [
+        {
+          name: "transforms",
+          description: "Moving transforms that one publisher measured at timestamp: some or all of the moving transforms it owns, as the description of this contract assigns them. A publisher publishes one at each of its measurements.",
+          // High-frequency stream; a lookup interpolates across a dropped message,
+          // and every message carries the starts of its transforms.
+          qos_profile: "sensor_data",
+          message_format: {
+            timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
+            transforms: {
+              $type: "array",
+              $description: "The transforms of this message, at its timestamp: each places its child frame in its parent frame, frame, and names a child frame no other transform of the message names.",
+              $items: {
+                $type: "object",
+                frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+                child_frame: { $type: "string", $description: "The frame whose pose in frame the record gives, as transforms names frames." },
+                position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+                orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+              },
             },
-          },
-          start_timestamp: { $type: "time", $description: "When every transform of this message last started over, on the wall clock of the machine that runs its publisher: a new value means they started over." },
-        },
-      },
-      {
-        name: "static_transforms",
-        description: "The transform of every fixed joint of the model, each holding at every time, so the message holds no timestamp. The implementer of robot_identity publishes one once it holds the model, and the newest replaces the one before.",
-        // A consumer needs every fixed transform the moment it subscribes, and
-        // each message replaces the one before it.
-        qos_profile: "reliable",
-        retention: { latest: 1 },
-        message_format: {
-          transforms: {
-            $type: "array",
-            $description: "The transforms of this message: each places its child frame in its parent frame, frame, and names a child frame no other transform of the message names.",
-            $items: {
-              $type: "object",
-              frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
-              child_frame: { $type: "string", $description: "The frame whose pose in frame the record gives, as transforms names frames." },
-              position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
-              orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
-            },
+            start_timestamp: { $type: "time", $description: "When every transform of this message last started over, on the wall clock of the machine that runs its publisher: a new value means they started over." },
           },
         },
-      },
-    ],
+        {
+          name: "static_transforms",
+          description: "The transform of every fixed joint of the model, each holding at every time, so the message holds no timestamp. The implementer of robot_identity publishes one once it holds the model, and the newest replaces the one before.",
+          // A consumer needs every fixed transform the moment it subscribes, and
+          // each message replaces the one before it.
+          qos_profile: "reliable",
+          retention: { latest: 1 },
+          message_format: {
+            transforms: {
+              $type: "array",
+              $description: "The transforms of this message: each places its child frame in its parent frame, frame, and names a child frame no other transform of the message names.",
+              $items: {
+                $type: "object",
+                frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+                child_frame: { $type: "string", $description: "The frame whose pose in frame the record gives, as transforms names frames." },
+                position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+                orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+              },
+            },
+          },
+        },
+      ],
+    },
   },
 }

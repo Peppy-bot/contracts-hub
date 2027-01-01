@@ -14,22 +14,24 @@
     ],
   },
   interfaces: {
-    topics: [
-      {
-        name: "motor_health",
-        description: "One health report for every motor of the component: the evaluated severity of each motor, and the effort and temperature readings behind it, captured at timestamp.",
-        // Periodic telemetry where only the latest report matters.
-        qos_profile: "sensor_data",
-        message_format: {
-          timestamp: { $type: "time", $description: "Producer-side capture time of this report." },
-          level: { $type: "array", $items: "u8", $description: "Evaluated severity per motor: 0 nominal, 1 warning, 2 critical, 3 fault, 4 not reporting. A faulted motor is no longer acting on commands; one that is not reporting has sent nothing recently, so its readings are last-known rather than current." },
-          effort_fraction_rated: { $type: "array", $items: "f64", $description: "Instantaneous |effort| as a fraction of the motor's continuous rating: the sample measured at `timestamp`, in the same effort sense joint_link carries (N*m revolute, N prismatic). 1.0 is the rated limit, not the maximum." },
-          effort_fraction_rated_sustained: { $type: "array", $items: "f64", $description: "The sustained |effort| fraction of the same rating: the producer's filtered value (an EWMA over seconds) that `level` judges, so a consumer can show the number a warning actually latched on next to the live sample approaching it." },
-          effort_fraction_peak: { $type: "array", $items: "f64", $description: "Instantaneous |effort| as a fraction of the motor's effective peak: the lesser of the datasheet peak and the motor's derated trip point, the same threshold the peak-critical level fires at. 1.0 is that threshold, at or below the motor's own cutout, not the rated limit." },
-          driver_temp_c: { $type: "array", $items: "f64", $description: "Motor driver (MOS) temperature, degrees C." },
-          winding_temp_c: { $type: "array", $items: "f64", $description: "Motor winding temperature, degrees C. The vendor's feedback frame names this byte T_Rotor and ties its protection to \"coil overtemperature\"; either way it is the temperature of the electromagnetically active part, which is what the thresholds are about." },
+    topics: {
+      emits: [
+        {
+          name: "motor_health",
+          description: "One health report for every motor of the component: the evaluated severity of each motor, and the effort and temperature readings behind it, captured at timestamp.",
+          // Periodic telemetry where only the latest report matters.
+          qos_profile: "sensor_data",
+          message_format: {
+            timestamp: { $type: "time", $description: "Producer-side capture time of this report." },
+            level: { $type: "array", $items: "u8", $description: "Evaluated severity per motor: 0 nominal, 1 warning, 2 critical, 3 fault, 4 not reporting. A faulted motor is no longer acting on commands; one that is not reporting has sent nothing recently, so its readings are last-known rather than current." },
+            effort_fraction_rated: { $type: "array", $items: "f64", $description: "Instantaneous |effort| as a fraction of the motor's continuous rating: the sample measured at `timestamp`, in the same effort sense joint_link carries (N*m revolute, N prismatic). 1.0 is the rated limit, not the maximum." },
+            effort_fraction_rated_sustained: { $type: "array", $items: "f64", $description: "The sustained |effort| fraction of the same rating: the producer's filtered value (an EWMA over seconds) that `level` judges, so a consumer can show the number a warning actually latched on next to the live sample approaching it." },
+            effort_fraction_peak: { $type: "array", $items: "f64", $description: "Instantaneous |effort| as a fraction of the motor's effective peak: the lesser of the datasheet peak and the motor's derated trip point, the same threshold the peak-critical level fires at. 1.0 is that threshold, at or below the motor's own cutout, not the rated limit." },
+            driver_temp_c: { $type: "array", $items: "f64", $description: "Motor driver (MOS) temperature, degrees C." },
+            winding_temp_c: { $type: "array", $items: "f64", $description: "Motor winding temperature, degrees C. The vendor's feedback frame names this byte T_Rotor and ties its protection to \"coil overtemperature\"; either way it is the temperature of the electromagnetically active part, which is what the thresholds are about." },
+          },
         },
-      },
-    ],
+      ],
+    },
   },
 }

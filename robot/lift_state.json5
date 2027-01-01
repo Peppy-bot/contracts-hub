@@ -10,18 +10,20 @@
     ],
   },
   interfaces: {
-    topics: [
-      {
-        name: "lift_states",
-        description: "The lift's joint position and velocity at the time of the measurement.",
-        qos_profile: "sensor_data",
-        message_format: {
-          timestamp: { $type: "time", $description: "The measurement time on the clock of transforms." },
-          joint_position: { $type: "f64", $description: "The position of the lift's joint (m), as the robot's URDF gives it." },
-          joint_velocity: { $type: "f64", $description: "The velocity of the lift's joint (m/s), positive along the joint's axis." },
+    topics: {
+      emits: [
+        {
+          name: "lift_states",
+          description: "The lift's joint position and velocity at the time of the measurement.",
+          qos_profile: "sensor_data",
+          message_format: {
+            timestamp: { $type: "time", $description: "The measurement time on the clock of transforms." },
+            joint_position: { $type: "f64", $description: "The position of the lift's joint (m), as the robot's URDF gives it." },
+            joint_velocity: { $type: "f64", $description: "The velocity of the lift's joint (m/s), positive along the joint's axis." },
+          },
         },
-      },
-    ],
+      ],
+    },
     services: [
       {
         name: "describe_lift",

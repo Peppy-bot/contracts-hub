@@ -15,48 +15,50 @@
     ],
   },
   interfaces: {
-    topics: [
-      {
-        name: "object_states",
-        description: "One snapshot of every spawned object and every standing robot, captured at timestamp and streamed on the state cadence of the implementer.",
-        // High-frequency stream where only the latest snapshot matters;
-        // occasional drops are acceptable.
-        qos_profile: "sensor_data",
-        message_format: {
-          frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
-          timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
-          objects: {
-            $type: "array",
-            $description: "One record per spawned object, in the implementer's order.",
-            $items: {
-              $type: "object",
-              object_id: "string",
-              asset_id: { $type: "string", $description: "The asset it was spawned from." },
-              physics: { $type: "string", $description: "\"dynamic\", \"static\" or \"none\", as spawned." },
-              mass: "f64",
-              scale: "f64",
-              position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
-              orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
-              linear_velocity: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m/s)." },
-              angular_velocity: { $type: "array", $items: "f64", $length: 3, $description: "About x, y, z (rad/s)." },
+    topics: {
+      emits: [
+        {
+          name: "object_states",
+          description: "One snapshot of every spawned object and every standing robot, captured at timestamp and streamed on the state cadence of the implementer.",
+          // High-frequency stream where only the latest snapshot matters;
+          // occasional drops are acceptable.
+          qos_profile: "sensor_data",
+          message_format: {
+            frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+            timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
+            objects: {
+              $type: "array",
+              $description: "One record per spawned object, in the implementer's order.",
+              $items: {
+                $type: "object",
+                object_id: "string",
+                asset_id: { $type: "string", $description: "The asset it was spawned from." },
+                physics: { $type: "string", $description: "\"dynamic\", \"static\" or \"none\", as spawned." },
+                mass: "f64",
+                scale: "f64",
+                position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+                orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+                linear_velocity: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m/s)." },
+                angular_velocity: { $type: "array", $items: "f64", $length: 3, $description: "About x, y, z (rad/s)." },
+              },
             },
-          },
-          robots: {
-            $type: "array",
-            $description: "One record per standing robot, in the implementer's order.",
-            $items: {
-              $type: "object",
-              robot: { $type: "string", $description: "The name the robot stands under, as its attach goal named it." },
-              model: { $type: "string", $description: "The id of the engine's robot catalogue that its attach goal named." },
-              position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
-              orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
-              linear_velocity: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m/s)." },
-              angular_velocity: { $type: "array", $items: "f64", $length: 3, $description: "About x, y, z (rad/s)." },
+            robots: {
+              $type: "array",
+              $description: "One record per standing robot, in the implementer's order.",
+              $items: {
+                $type: "object",
+                robot: { $type: "string", $description: "The name the robot stands under, as its attach goal named it." },
+                model: { $type: "string", $description: "The id of the engine's robot catalogue that its attach goal named." },
+                position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+                orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+                linear_velocity: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m/s)." },
+                angular_velocity: { $type: "array", $items: "f64", $length: 3, $description: "About x, y, z (rad/s)." },
+              },
             },
           },
         },
-      },
-    ],
+      ],
+    },
     services: [
       {
         name: "get_object_states",

@@ -35,13 +35,14 @@ MARK_NAME_CHARACTERS = frozenset("abcdefghijklmnopqrstuvwxyz0123456789_")
 
 MARK_ENTRY_KEYS = ("name", "owner", "meaning")
 
-# Each section of `interfaces`, the kind of its members, and the message
-# formats of such a member, each by its keys in the member.
+# Each path under `interfaces`, its member kind and the paths to the
+# message formats in each member.
 MEMBER_SECTIONS = (
-    ("topics", "topic", (("message_format",),)),
-    ("services", "service", (("request_message_format",), ("response_message_format",))),
+    (("topics", "emits"), "topic", (("message_format",),)),
+    (("topics", "consumes"), "topic", (("message_format",),)),
+    (("services",), "service", (("request_message_format",), ("response_message_format",))),
     (
-        "actions",
+        ("actions",),
         "action",
         (
             ("goal_service", "request_message_format"),
@@ -222,13 +223,11 @@ def nested(value: object, keys: tuple[str, ...]) -> object:
 
 
 def contract_mark_sites(document: dict, path: str) -> list[MarkSite]:
-    """Each list of marks of the contract document `document`, in its order."""
+    """Each list of marks in the contract, in member section order."""
     interfaces = document.get("interfaces")
-    if not isinstance(interfaces, dict):
-        return []
     sites: list[MarkSite] = []
     for section, kind, formats in MEMBER_SECTIONS:
-        members = interfaces.get(section)
+        members = nested(interfaces, section)
         if not isinstance(members, list):
             continue
         for index, member in enumerate(members, start=1):

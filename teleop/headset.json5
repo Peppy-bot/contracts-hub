@@ -9,18 +9,20 @@
     ],
   },
   interfaces: {
-    topics: [
-      {
-        name: "page",
-        description: "The URLs of the headset page, one per address of the machine that serves it.",
-        // Every message matters: a lost one leaves a consumer without the
-        // link.
-        qos_profile: "reliable",
-        retention: { latest: 1 },
-        message_format: {
-          urls: { $type: "array", $items: "string", $description: "One URL per address of the producer's machine, the outbound route first. Empty when the page is served on a loopback address only." },
+    topics: {
+      emits: [
+        {
+          name: "page",
+          description: "The URLs of the headset page, one per address of the machine that serves it.",
+          // Every message matters: a lost one leaves a consumer without the
+          // link.
+          qos_profile: "reliable",
+          retention: { latest: 1 },
+          message_format: {
+            urls: { $type: "array", $items: "string", $description: "One URL per address of the producer's machine, the outbound route first. Empty when the page is served on a loopback address only." },
+          },
         },
-      },
-    ],
+      ],
+    },
   },
 }

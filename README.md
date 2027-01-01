@@ -2,11 +2,15 @@
 
 A repository of Peppy **contracts** (`peppy_schema: "contract/v1"`).
 
-A contract declares the topics, services, and actions a node must expose to implement it. A producer claims a contract in `manifest.implements` and lists every contract member as an explicit contract-backed entry in its `interfaces` section, using the implementation's `link_id`. A consumer depends on the contract through `manifest.depends_on.contracts` rather than on a specific node, so any implementing producer can satisfy it.
+A contract defines the topics, services, and actions of a node. The node that implements the contract declares it in `manifest.implements` and lists every member in `interfaces` with the implementation's `link_id`. The contract's `topics.emits` and `topics.consumes` describe what this node sends and receives.
+
+A node that depends on the contract declares it in `manifest.depends_on.contracts`. On each `link_id`, a reader can listen to any subset of topics. A writer lists every topic from the contract's `topics.consumes` under its own `topics.emits`, even if it only sends some of those commands.
+
+For example, in [`joint_link`](robot/joint_link.json5) the arm emits `joint_states` and consumes `joint_setpoints`. A controller can emit `joint_setpoints` and consume `joint_states`. A recorder can consume both.
 
 ## Adding a contract
 
-Create a new `.json5` file under the relevant category:
+Create a new `.json5` file under the relevant category. Omit any direction with no topics.
 
 ```json5
 {
@@ -20,9 +24,12 @@ Create a new `.json5` file under the relevant category:
     ],
   },
   interfaces: {
-    topics:   [ /* ... */ ],
+    topics: {
+      emits: [ /* ... */ ],
+      consumes: [ /* ... */ ],
+    },
     services: [ /* ... */ ],
-    actions:  [ /* ... */ ],
+    actions: [ /* ... */ ],
   }
 }
 ```
