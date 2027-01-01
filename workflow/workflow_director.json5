@@ -463,24 +463,26 @@
         failure_kinds: ["run_degraded", "run_failed", "run_refused", "run_halted", "run_interrupted"],
       },
     ],
-    topics: [
-      {
-        name: "run_events",
-        description: "Every event of every run, as the progress of run, resume, jump_to_stage and abort gives the events of its run.",
-        qos_profile: "reliable",
-        message_format: {
-          run: "string",
-          role: "string",
-          event: {
-            $type: "string",
-            $enum: ["run_starts", "to_confirm", "differences", "uncovered", "checks_to_judge", "initialization_starts", "actions_start", "stage_starts", "stage_ends", "stage_skipped", "step_starts", "step_reports", "step_ends", "lane_suspends", "lane_resumes", "lane_ends", "incident", "run_suspends", "run_ends"],
+    topics: {
+      emits: [
+        {
+          name: "run_events",
+          description: "Every event of every run, as the progress of run, resume, jump_to_stage and abort gives the events of its run.",
+          qos_profile: "reliable",
+          message_format: {
+            run: "string",
+            role: "string",
+            event: {
+              $type: "string",
+              $enum: ["run_starts", "to_confirm", "differences", "uncovered", "checks_to_judge", "initialization_starts", "actions_start", "stage_starts", "stage_ends", "stage_skipped", "step_starts", "step_reports", "step_ends", "lane_suspends", "lane_resumes", "lane_ends", "incident", "run_suspends", "run_ends"],
+            },
+            step: "string",
+            failure_kind: "string",
+            message: "string",
+            details: "string",
           },
-          step: "string",
-          failure_kind: "string",
-          message: "string",
-          details: "string",
         },
-      },
-    ],
+      ],
+    },
   },
 }

@@ -388,28 +388,30 @@
         failure_kinds: ["unknown_frame", "no_chain", "extrapolation", "broken_tree"],
       },
     ],
-    topics: [
-      {
-        name: "occupancy_map",
-        description: "The occupied cubes of the voxel map, as plans, Cartesian paths and checks meet them at timestamp, published at a rate of the implementer's whether or not the map changed: a consumer that starts late has the whole map at the next message.",
-        // Only the newest map matters; a dropped message is followed by the
-        // next.
-        qos_profile: "sensor_data",
-        message_format: {
-          frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
-          timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
-          voxel_size_m: { $type: "f64", $description: "The side of the map's cubes (m), as get_planning_scene reports it." },
-          centers: {
-            $type: "array",
-            $description: "The center of each occupied cube, in frame, the robot frame, as the map stood when the implementer read it at timestamp; empty when no cube is occupied.",
-            $items: {
-              $type: "object",
-              position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+    topics: {
+      emits: [
+        {
+          name: "occupancy_map",
+          description: "The occupied cubes of the voxel map, as plans, Cartesian paths and checks meet them at timestamp, published at a rate of the implementer's whether or not the map changed: a consumer that starts late has the whole map at the next message.",
+          // Only the newest map matters; a dropped message is followed by the
+          // next.
+          qos_profile: "sensor_data",
+          message_format: {
+            frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames." },
+            timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
+            voxel_size_m: { $type: "f64", $description: "The side of the map's cubes (m), as get_planning_scene reports it." },
+            centers: {
+              $type: "array",
+              $description: "The center of each occupied cube, in frame, the robot frame, as the map stood when the implementer read it at timestamp; empty when no cube is occupied.",
+              $items: {
+                $type: "object",
+                position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+              },
             },
+            waiting: { $type: "string", $description: "Why the map holds no depth frame, such as before the first frame reaches it and after clear_occupancy_map; empty while it holds one or the implementer reads no camera." },
           },
-          waiting: { $type: "string", $description: "Why the map holds no depth frame, such as before the first frame reaches it and after clear_occupancy_map; empty while it holds one or the implementer reads no camera." },
         },
-      },
-    ],
+      ],
+    },
   },
 }

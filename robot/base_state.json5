@@ -16,35 +16,37 @@
     ],
   },
   interfaces: {
-    topics: [
-      {
-        name: "base_states",
-        description: "One measurement of the base: where its odometry places the robot frame and the velocity it executes, captured at timestamp, as nav_msgs/Odometry gives them. Once its clock reads a measurement's timestamp, the implementer publishes the newest measurement of the base's motion whose timestamp its clock has reached; a measurement that a newer one replaces before then is not published.",
-        // High-frequency stream where only the latest state matters;
-        // occasional drops are acceptable.
-        qos_profile: "sensor_data",
-        message_format: {
-          timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
-          odometry_start_timestamp: { $type: "time", $description: "When the odometry frame was fixed, on the wall clock of the machine that runs the implementer: a new value means the odometry started over at zero." },
-          frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames; the record's twist is in child_frame." },
-          child_frame: { $type: "string", $description: "The frame whose pose in frame the record gives, as transforms names frames." },
-          pose: {
-            $type: "object",
-            $description: "The robot frame's pose in the odometry frame, odom: its position's z is 0, and its orientation turns about +z alone.",
-            position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
-            orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+    topics: {
+      emits: [
+        {
+          name: "base_states",
+          description: "One measurement of the base: where its odometry places the robot frame and the velocity it executes, captured at timestamp, as nav_msgs/Odometry gives them. Once its clock reads a measurement's timestamp, the implementer publishes the newest measurement of the base's motion whose timestamp its clock has reached; a measurement that a newer one replaces before then is not published.",
+          // High-frequency stream where only the latest state matters;
+          // occasional drops are acceptable.
+          qos_profile: "sensor_data",
+          message_format: {
+            timestamp: { $type: "time", $description: "The time on the clock of transforms at which the values hold." },
+            odometry_start_timestamp: { $type: "time", $description: "When the odometry frame was fixed, on the wall clock of the machine that runs the implementer: a new value means the odometry started over at zero." },
+            frame: { $type: "string", $description: "The frame of the record's values, as transforms names frames; the record's twist is in child_frame." },
+            child_frame: { $type: "string", $description: "The frame whose pose in frame the record gives, as transforms names frames." },
+            pose: {
+              $type: "object",
+              $description: "The robot frame's pose in the odometry frame, odom: its position's z is 0, and its orientation turns about +z alone.",
+              position: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m)." },
+              orientation: { $type: "array", $items: "f64", $length: 4, $description: "A unit quaternion [x, y, z, w]." },
+            },
+            twist: {
+              $type: "object",
+              $description: "The velocity the base executes in the robot frame, base_footprint, as its odometry measures it: linear_velocity is x forward, y leftward and z up, with a y of 0 on a differential base and a z of 0; angular_velocity turns about +z alone, counterclockwise seen from above.",
+              linear_velocity: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m/s)." },
+              angular_velocity: { $type: "array", $items: "f64", $length: 3, $description: "About x, y, z (rad/s)." },
+            },
+            mode: { $type: "string", $enum: ["off", "damped", "posed", "transition", "upright", "standing", "moving", "fallen"], $description: "What the base can do at timestamp, as this contract defines each mode; a wheeled base reports off, damped, standing or moving." },
+            parts_within_footprint: { $type: "bool", $description: "True while the outline on the floor of every link of every limb of the robot, at the joints measured at timestamp, lies within describe_base's footprint; true on a robot with no limb. What a limb holds is not counted." },
           },
-          twist: {
-            $type: "object",
-            $description: "The velocity the base executes in the robot frame, base_footprint, as its odometry measures it: linear_velocity is x forward, y leftward and z up, with a y of 0 on a differential base and a z of 0; angular_velocity turns about +z alone, counterclockwise seen from above.",
-            linear_velocity: { $type: "array", $items: "f64", $length: 3, $description: "x, y, z (m/s)." },
-            angular_velocity: { $type: "array", $items: "f64", $length: 3, $description: "About x, y, z (rad/s)." },
-          },
-          mode: { $type: "string", $enum: ["off", "damped", "posed", "transition", "upright", "standing", "moving", "fallen"], $description: "What the base can do at timestamp, as this contract defines each mode; a wheeled base reports off, damped, standing or moving." },
-          parts_within_footprint: { $type: "bool", $description: "True while the outline on the floor of every link of every limb of the robot, at the joints measured at timestamp, lies within describe_base's footprint; true on a robot with no limb. What a limb holds is not counted." },
         },
-      },
-    ],
+      ],
+    },
     services: [
       {
         name: "describe_base",

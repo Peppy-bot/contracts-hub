@@ -12,23 +12,25 @@
     ],
   },
   interfaces: {
-    topics: [
-      {
-        name: "governor_control",
-        description: "The governor setting that the operator wants the backbone to govern by: the governor on or off, its distance band and its speed caps. Each message holds the whole setting, and the backbone governs by it until the next message. d_stop and d_safe are the governor band (m): full stop at/under d_stop, unthrottled at/over d_safe, linear between. Require 0 < d_stop < d_safe.",
-        // Each message is a change the backbone governs by until the next
-        // one, so losing one leaves the robot on a setting the operator has
-        // moved away from.
-        qos_profile: "reliable",
-        retention: { latest: 1 },
-        message_format: {
-          collision_governor_enabled: { $type: "bool", $description: "Collision governor on/off. False = passthrough, no throttling." },
-          d_stop: "f64",
-          d_safe: "f64",
-          max_stream_ee_velocity_m_s: { $type: "f64", $description: "End-effector linear-speed cap (m/s). Require > 0." },
-          max_gripper_rate_frac_s: { $type: "f64", $description: "Largest rate (opening fraction per second) an opening may be driven at. Require > 0. The gripper node and its motor own the real opening speed; this bounds the step the governor has to scan." }
+    topics: {
+      emits: [
+        {
+          name: "governor_control",
+          description: "The governor setting that the operator wants the backbone to govern by: the governor on or off, its distance band and its speed caps. Each message holds the whole setting, and the backbone governs by it until the next message. d_stop and d_safe are the governor band (m): full stop at/under d_stop, unthrottled at/over d_safe, linear between. Require 0 < d_stop < d_safe.",
+          // Each message is a change the backbone governs by until the next
+          // one, so losing one leaves the robot on a setting the operator has
+          // moved away from.
+          qos_profile: "reliable",
+          retention: { latest: 1 },
+          message_format: {
+            collision_governor_enabled: { $type: "bool", $description: "Collision governor on/off. False = passthrough, no throttling." },
+            d_stop: "f64",
+            d_safe: "f64",
+            max_stream_ee_velocity_m_s: { $type: "f64", $description: "End-effector linear-speed cap (m/s). Require > 0." },
+            max_gripper_rate_frac_s: { $type: "f64", $description: "Largest rate (opening fraction per second) an opening may be driven at. Require > 0. The gripper node and its motor own the real opening speed; this bounds the step the governor has to scan." }
+          }
         }
-      }
-    ]
+      ],
+    }
   }
 }

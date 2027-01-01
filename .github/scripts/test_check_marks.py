@@ -34,14 +34,16 @@ ARM = """
   peppy_schema: "contract/v1",
   manifest: { name: "arm", tag: "v1", description: ["An arm."] },
   interfaces: {
-    topics: [
-      {
-        name: "state",
-        description: "The state of the arm.",
-        qos_profile: "sensor_data",
-        message_format: { x: { $type: "f64", $description: "The position of the arm (m)." } },
-      },
-    ],
+    topics: {
+      emits: [
+        {
+          name: "state",
+          description: "The state of the arm.",
+          qos_profile: "sensor_data",
+          message_format: { x: { $type: "f64", $description: "The position of the arm (m)." } },
+        },
+      ],
+    },
     services: [
       {
         name: "stop",
@@ -197,7 +199,10 @@ class ContractMarkSitesTest(unittest.TestCase):
     def test_each_kind_of_member_gives_its_marks(self):
         sites = self.sites(
             {
-                "topics": [{"name": "state", "marks": ["robot_state"]}],
+                "topics": {
+                    "emits": [{"name": "state", "marks": ["robot_state"]}],
+                    "consumes": [{"name": "setpoint", "marks": ["moves_robot"]}],
+                },
                 "services": [{"name": "stop"}, {"name": "home", "marks": ["moves_robot"]}],
                 "actions": [{"name": "move", "marks": ["moves_robot", "long_motion"]}],
             }
@@ -206,6 +211,7 @@ class ContractMarkSitesTest(unittest.TestCase):
             sites,
             [
                 ("topic", "state", None, ["robot_state"]),
+                ("topic", "setpoint", None, ["moves_robot"]),
                 ("service", "home", None, ["moves_robot"]),
                 ("action", "move", None, ["moves_robot", "long_motion"]),
             ],
@@ -271,7 +277,10 @@ class ContractMarkSitesTest(unittest.TestCase):
 
         sites = self.sites(
             {
-                "topics": [{"name": "state", "message_format": marked("topic_field")}],
+                "topics": {
+                    "emits": [{"name": "state", "message_format": marked("state_field")}],
+                    "consumes": [{"name": "setpoint", "message_format": marked("target")}],
+                },
                 "actions": [
                     {
                         "name": "move",
@@ -288,7 +297,8 @@ class ContractMarkSitesTest(unittest.TestCase):
         self.assertEqual(
             [(kind, field, marks) for kind, _, field, marks in sites],
             [
-                ("topic", "message_format.value", ["topic_field"]),
+                ("topic", "message_format.value", ["state_field"]),
+                ("topic", "message_format.value", ["target"]),
                 ("action", "goal_service.request_message_format.value", ["goal_request"]),
                 ("action", "goal_service.response_message_format.value", ["goal_response"]),
                 ("action", "feedback_topic.message_format.value", ["feedback"]),
