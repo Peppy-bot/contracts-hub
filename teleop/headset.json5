@@ -4,8 +4,8 @@
     name: "headset",
     tag: "v1",
     description: [
-      "Where a teleoperation headset's page is: the node that serves the page a headset's browser opens publishes the page's URLs, one per address of its machine, so a consumer on another machine can show the link to someone not wearing the headset and send it to the headset.",
-      "The topic retains the newest message, so a consumer that subscribes later, or sees the producer enter its slot, reads the URLs at once. Distinct from the contracts the headset drives robots through (joint_link, gripper_link, pose_link and drive_link): this topic carries the page's URLs alone.",
+      "Where a teleoperation headset's page is, and how far the headset is: the node that serves the page a headset's browser opens publishes the page's URLs, one per address of its machine, and whether a browser has the page open and a headset session runs on it. A consumer on another machine can show the link to someone not wearing the headset, send it to the headset, and tell them when the headset got it.",
+      "Each topic retains its newest message, so a consumer that subscribes later, or sees the producer enter its slot, reads the URLs and the state at once. Distinct from the contracts the headset drives robots through (joint_link, gripper_link, pose_link and drive_link): these topics carry the page's URLs and the state of the headset alone.",
     ],
   },
   interfaces: {
@@ -20,6 +20,17 @@
           retention: { latest: 1 },
           message_format: {
             urls: { $type: "array", $items: "string", $description: "One URL per address of the producer's machine, the outbound route first. Empty when the page is served on a loopback address only." },
+          },
+        },
+        {
+          name: "state",
+          description: "How far the headset is, published when its page is up and at each change.",
+          // Every message matters: a lost one leaves a consumer with a state
+          // that ended.
+          qos_profile: "reliable",
+          retention: { latest: 1 },
+          message_format: {
+            state: { $type: "string", $enum: ["waiting", "page_open", "driving"], $description: "\"waiting\": no browser has the page open. \"page_open\": a browser has the page open, and no headset session sends frames; the browser can be that of a headset or of another machine. \"driving\": a headset session runs on the page, and its frames arrive. A robot moves only while the wearer holds a grip button, so \"driving\" does not say that one moves." },
           },
         },
       ],
